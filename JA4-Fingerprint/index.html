@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JA4 指紋入門</title>
+<meta name="description" content="互動式 JA4 / JA3 TLS 指紋教學：看指紋怎麼產生、怎麼判讀，以及在 WAF 上怎麼用。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Spline+Sans+Mono:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#190c0a);--ink:light-dark(#1d1211,#fbeeec);--soft:light-dark(#685350,#d0b3ae);--red:light-dark(#cb2217,#c22116);--hot:light-dark(#cb2217,#ff8073);--pink:light-dark(#ffe0db,#3d1713);--line:light-dark(#e3c8c3,#5e312b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+code,.mono{font-family:"Spline Sans Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+h1,h2,h3,p,ul,ol{margin:0}h1{font-size:clamp(34px,5vw,52px);line-height:1.16;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.25;font-weight:900;text-wrap:balance}h3{font-size:19px;line-height:1.4;font-weight:700;text-wrap:balance}
+a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}.in{max-width:1160px;margin:auto}.lead{max-width:38em;margin-top:12px}.note{font-size:14px;color:var(--soft)}
+button,input,label{font:inherit}button{cursor:pointer}
+.go{min-height:48px;padding:10px 24px;border:0;border-radius:99px;background:var(--red);color:#fff;font-weight:700}.go:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr)}
+.say{padding:clamp(28px,4vw,64px) clamp(20px,3vw,48px) clamp(28px,4vw,64px) max(5vw,16px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:18px}
+.name{background:var(--pink);border-radius:8px;padding:14px 18px;font-size:14px;line-height:1.65}.name p{margin-top:2px}
+.prints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.print{padding:clamp(16px,2.4vw,36px);display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--pink)}
+.print.b{background:var(--red);color:#fff}
+.print h2{font-size:clamp(24px,3vw,34px);line-height:1.1;align-self:stretch}.print canvas{width:min(100%,310px);height:auto;aspect-ratio:4/5}
+.print code{font-size:clamp(13px,1.35vw,16px);line-height:1.45;font-weight:600;align-self:stretch;min-height:2.9em}
+.print p{align-self:stretch;font-weight:700}
+.stamp{animation:stamp .38s cubic-bezier(.2,.9,.3,1)}@keyframes stamp{0%{transform:scale(1.14);opacity:0}60%{transform:scale(.97);opacity:1}100%{transform:none}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.say{padding-right:max(5vw,16px);padding-block:28px}}
+.order{background:var(--ink);color:var(--bg);padding:18px max(5vw,16px)}
+.order ul{list-style:none;padding:0;margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.order li{white-space:nowrap}
+</style>
+<header class="hero">
+  <div class="say">
+    <h1>程式連線時，也會留下指紋</h1>
+    <p>瀏覽器每次連上 HTTPS 網站，都會先打一聲招呼（TLS ClientHello），報上自己會哪些加密方式和功能。把這聲招呼整理成一串代碼，就是 JA3、JA4 指紋。</p>
+    <aside class="name"><b>名字怎麼來的？</b><p>JA3 的三位作者 John Althouse、Jeff Atkinson、Josh Atkins，縮寫都是 J.A.，所以叫 JA3，並沒有 JA1 和 JA2。JA4 是它的後繼者，由 Althouse 共同創辦的 FoxIO 推出；巧的是，另一位創辦人 Josh Alexander 也是 J.A.。</p></aside>
+    <p>同一個 Chrome，每次報上 <a href="#extension">TLS 擴充</a>的順序可能不同。按下按鈕，看誰認得出來。</p>
+    <button class="go" id="shuffle">再連線一次</button>
+  </div>
+  <div class="prints">
+    <section class="print"><h2>JA3</h2><canvas id="p3" width="440" height="550" role="img" aria-label="由 JA3 雜湊值畫成的指紋"></canvas><code id="h3"></code><p id="n3"></p></section>
+    <section class="print b"><h2>JA4</h2><canvas id="p4" width="440" height="550" role="img" aria-label="由 JA4 指紋畫成的指紋"></canvas><code id="h4"></code><p id="n4"></p></section>
+  </div>
+</header>
+<div class="order"><div class="in"><b>這次打招呼的 TLS 擴充順序</b><ul class="mono" id="order"></ul></div></div>
+
+<style>
+.whyb{background:var(--pink)}.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:32px}
+.why p{margin-top:6px}.why b.big{display:block;font-size:clamp(34px,4.6vw,54px);line-height:1.1;font-weight:900;color:var(--hot)}
+@media(max-width:720px){.why{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band whyb"><div class="in">
+  <h2>名牌可以亂寫，口音很難藏</h2>
+  <p class="lead">想像大樓櫃檯來了一位訪客，名牌寫「快遞員」。名牌人人會印，但一開口，口音就透露了來歷。User-Agent 是名牌，JA4 是口音。</p>
+  <div class="why">
+    <div><h3>名牌：User-Agent</h3><p>一行文字，攻擊程式想寫「我是 Chrome」就能寫。</p></div>
+    <div><h3>口音：JA4</h3><p>來自程式底層的加密元件。要改得像，得花更多功夫，但並非做不到。</p></div>
+    <div><b class="big">1,500 萬種</b><p>Cloudflare 每天分析的 JA4 指紋數，背後是超過 5 億種 User-Agent。</p></div>
+  </div>
+</div></section>
+
+<style>
+.lab .segs button:not(.diff),.lab .tell{background:var(--pink)}
+.segs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;margin-top:28px;font-size:clamp(20px,3.1vw,36px);font-weight:600}
+.segs button{min-height:56px;min-width:44px;padding:4px 10px;border:2px solid transparent;border-radius:8px;background:var(--bg);color:var(--ink);font-weight:600}
+.segs button.diff{background:var(--red);color:#fff}.segs button[aria-pressed=true]{border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:28px}
+.two fieldset{border:0;padding:0;margin:0 0 16px}.two legend{font-weight:700;padding:0;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{position:relative}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:grid;place-items:center;min-height:44px;padding:6px 16px;border:2px solid var(--ink);border-radius:8px}
+.opts input:checked+span{background:var(--ink);color:var(--bg)}.opts input:focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}.opts input:disabled+span{opacity:.38}
+.tell{background:var(--bg);border-radius:10px;padding:clamp(18px,2.4vw,30px);align-self:start}
+.tell p{margin-top:8px}.tell code{display:block;margin-top:12px;font-size:14px;line-height:1.6;color:var(--soft)}
+#sum{margin-top:14px;font-weight:700;min-height:1.7em}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}.tell{order:-1}}
+</style>
+<section class="band lab" id="lab"><div class="in">
+  <h2>JA4 分三段，看得懂也拆得開</h2>
+  <p class="lead">點任何一格看意思，再動手改設定。變紅的格子，就是跟原本 Chrome 不同的地方。</p>
+  <div class="segs mono" id="segs"></div>
+  <p id="sum" aria-live="polite"></p>
+  <div class="two">
+    <div id="ctl"></div>
+    <div><div class="tell" id="tell" aria-live="polite"></div><p class="note" style="margin-top:12px">代碼由這個頁面依 FoxIO 規格即時計算。起始值是 Linux 版 Chrome 的公開範例，改動後是簡化模擬，不代表特定真實程式。</p></div>
+  </div>
+</div></section>
+
+<style>
+.ext{background:var(--pink)}.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px clamp(28px,5vw,72px);margin-top:28px}.vs b{display:block;font-size:clamp(22px,2.6vw,28px);line-height:1.3;font-weight:900;margin-top:2px}.vs p{margin-top:6px}.vs .hot{color:var(--hot)}
+.exs{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);margin-top:32px;padding-top:26px;border-top:3px solid var(--ink)}
+.exs .g{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}.exs .g button{min-height:44px;padding:6px 12px;border:2px solid var(--ink);border-radius:8px;background:none;color:var(--ink);font-size:14px;overflow-wrap:anywhere}.exs .g button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.exs .tell{position:sticky;top:12px}.exs .tell h3{font-size:clamp(20px,2.4vw,26px);font-weight:900}.exs .tell h3+p{margin-top:2px}
+@media(max-width:720px){.vs,.exs{grid-template-columns:minmax(0,1fr)}.exs .tell{order:-1;min-height:12em;border:2px solid var(--ink)}}
+</style>
+<section class="band ext" id="extension"><div class="in">
+  <h2>這裡的「擴充」不是瀏覽器外掛</h2>
+  <p class="lead">TLS 擴充（extension）是打招呼時附上的補充欄位。像填申請表，除了必填欄，還有一排選填欄：想去哪、會哪些版本、上次來過沒有。每種程式填的欄位組合不同，所以能拿來認人。</p>
+  <div class="vs">
+    <div><h3>Chrome 擴充功能，也就是外掛</h3><b>你自己安裝的</b><p>例如擋廣告、密碼管理工具。裝了或移除，都不會改變 JA4。</p></div>
+    <div><h3>TLS 擴充</h3><b class="hot">瀏覽器底層自帶的</b><p>由加密元件決定，設定頁裡找不到。JA4 看的是這一種。</p></div>
+  </div>
+  <div class="exs"><div><p style="margin-bottom:16px"><b>上面範例的 Chrome 一共帶了 16 個。點一個看它在說什麼。</b></p><div id="exg"></div></div><div class="tell" id="exd" aria-live="polite"></div></div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse;margin-top:26px}th,td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--line)}thead th{font-size:20px;font-weight:900;border-bottom:3px solid var(--ink)}tbody th{font-weight:700;width:22%}td{width:39%}td:last-child{font-weight:700}
+@media(max-width:600px){tbody th,td{width:auto}th,td{padding-right:10px;font-size:14px}}
+.fam{margin-top:24px;max-width:46em}
+</style>
+<section class="band"><div class="in">
+  <h2>JA4 補上了 JA3 的缺口</h2>
+  <p class="lead">2023 年初 Chromium 開始隨機排列 TLS 擴充，JA3 因此失準。JA4 在同年 9 月推出，做法很直接：先排序，再計算。</p>
+  <table><thead><tr><th></th><th>JA3（2017）</th><th>JA4（2023）</th></tr></thead><tbody>
+    <tr><th>順序被打亂</th><td>指紋跟著變</td><td>先排序，指紋不變</td></tr>
+    <tr><th>人看得懂嗎</th><td>一整串 MD5，看不出內容</td><td>第一段直接可讀</td></tr>
+    <tr><th>支援協定</th><td>TLS over TCP</td><td>再加上 QUIC、DTLS</td></tr>
+    <tr><th>部分比對</th><td>只能整串比</td><td>可以只比其中一段</td></tr>
+  </tbody></table>
+  <p class="fam"><b>別把 JA4 和 JA4+ 搞混。</b>JA4 只看 TLS 客戶端；JA4+ 是整個家族，JA4S 看伺服器回應，JA4H 看 HTTP，JA4T 看 TCP，JA4L 看連線延遲，JA4SSH 看 SSH。授權也不同：JA4 採 BSD 3-Clause，JA4S 與 JA4H 屬 FoxIO 專有授權，商業使用要另外洽談。</p>
+</div></section>
+
+<style>
+.ck{background:var(--pink)}.ck .two{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.ck fieldset p{margin-top:6px}
+.vd{background:var(--red);color:#fff;border-radius:10px;padding:clamp(20px,3vw,36px);align-self:start;position:sticky;top:16px}
+.vd h3{font-size:clamp(26px,3.2vw,38px);line-height:1.2;font-weight:900}.vd p{margin-top:12px}.vd.ok{background:var(--bg);color:var(--ink)}.vd.mid{background:var(--ink);color:var(--bg)}
+@media(max-width:720px){.ck .two{grid-template-columns:minmax(0,1fr)}.vd{order:-1;position:static;min-height:15em}}
+</style>
+<section class="band ck" id="check"><div class="in">
+  <h2>別只看指紋，要看口供對不對得上</h2>
+  <p class="lead">可疑的往往不是某個指紋，而是說法互相矛盾。換換看下面四條線索，判斷會跟著變。</p>
+  <div class="two"><div id="ckc"></div><div class="vd" id="vd" aria-live="polite"></div></div>
+  <p class="note" style="margin-top:8px">判斷邏輯為教學簡化，不是產品的評分公式。</p>
+</div></section>
+
+<style>
+.chg .two{margin-top:20px}.tabs{margin-top:26px}
+.win{border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--bg);align-self:start}
+.win .top{background:var(--ink);color:var(--bg);padding:8px 16px;font-size:14px}
+.win .scr{min-height:300px;padding:24px;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center}
+.win .scr>*{max-width:100%}.spin{width:44px;height:44px;border:5px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+.tick{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 22px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font-weight:700}.tick i{width:26px;height:26px;border:2px solid var(--ink);border-radius:4px}
+.tiles{display:grid;grid-template-columns:repeat(3,72px);gap:8px}.tiles button{height:72px;padding:0;border:2px solid var(--line);border-radius:8px;background:var(--pink)}.tiles button[aria-pressed=true]{border:4px solid var(--red)}.tiles svg{width:38px;height:38px;fill:var(--ink);display:block;margin:auto}
+.who{margin:0}.who dt{font-weight:700;margin-top:16px}.who dt:first-child{margin-top:0}.who dd{margin:2px 0 0}.who .hot{color:var(--hot);font-weight:700}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:36px;padding-top:26px;border-top:3px solid var(--ink)}.cases p{margin-top:6px}.cases b{color:var(--hot)}
+@media(max-width:720px){.cases{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band chg" id="challenge"><div class="in">
+  <h2>「挑戰」就是請對方先證明自己是瀏覽器或真人</h2>
+  <p class="lead">像櫃檯覺得訪客可疑，不直接趕人，而是請他多做一個動作。過關才放行，之後一段時間不再重問。它介於放行和封鎖之間，誤判時傷害較小。</p>
+  <div class="opts tabs" id="chtabs"></div>
+  <div class="two">
+    <div class="win"><div class="top">示範畫面，可以試著操作</div><div class="scr" id="scr" aria-live="polite"></div></div>
+    <div><p id="chd"></p><dl class="who" id="who" style="margin-top:18px"></dl></div>
+  </div>
+  <div class="cases">
+    <div><h3>登入頁被大量試密碼</h3><p><b>適合。</b>同一個 JA4 次數異常時，先在登入頁面跳出挑戰，過關才顯示帳號密碼欄位。</p></div>
+    <div><h3>匯率或優惠頁被狂爬</h3><p><b>適合。</b>用背景檢查，一般客戶幾乎無感，簡單的爬蟲腳本會停在門外。</p></div>
+    <div><h3>手機 App 或夥伴 API</h3><p><b>不適合。</b>對方沒有瀏覽器畫面，接不住挑戰，等於直接被擋。請改用金鑰、憑證或限速。</p></div>
+  </div>
+  <p class="lead" style="margin-top:28px"><b>設定時注意：</b>挑戰要放在「打開網頁」的請求，不要放在「送出表單」或 API 呼叫，否則正常客戶也會卡住。AWS WAF 使用 Challenge 和 CAPTCHA 會另外計費。</p>
+</div></section>
+
+<style>
+.path{list-style:none;padding:0;margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px clamp(28px,5vw,72px)}
+.path b{display:block;font-size:clamp(24px,2.8vw,32px);line-height:1.25;font-weight:900;margin-top:4px}.path .hot{color:var(--hot)}.path p{margin-top:8px}
+.eyes{margin-top:32px;padding-top:24px;border-top:3px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px clamp(28px,5vw,72px)}.eyes p{margin-top:6px}
+@media(max-width:720px){.path,.eyes{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="path" style="background:var(--pink)"><div class="in">
+  <h2>中間多一層，指紋可能就換人了</h2>
+  <ul class="path">
+    <li><h3>一般 VPN</h3><b>指紋不變</b><p>WireGuard、OpenVPN、IPsec 只是多一條隧道，瀏覽器還是自己打招呼。</p></li>
+    <li><h3>企業 HTTPS 檢查設備</h3><b class="hot">變成設備的指紋</b><p>設備會拆開連線再重新打招呼。整家公司可能共用同一個指紋，一封就全部擋掉。</p></li>
+  </ul>
+  <div class="eyes">
+    <div><h3>要在哪裡量</h3><p>在 TLS 終結的位置：CDN、WAF 或負載平衡器。連線到了後面的應用程式，已經看不到這聲招呼。</p></div>
+    <div><h3>加密後還量得到嗎</h3><p>計算 JA4 不必解密內容，因為招呼本來就是明文。若啟用 ECH，路上的旁觀者只看得到外層招呼，負責解密的伺服器端仍能處理內層。</p></div>
+  </div>
+</div></section>
+
+<style>
+.rate{background:var(--red);color:#fff}.rate :focus-visible{outline-color:#fff}
+.rate label{display:block;font-weight:700;margin-top:28px}.rate output{font-size:clamp(34px,5vw,54px);font-weight:900;line-height:1.1;display:block}
+.rate input{width:min(100%,560px);height:44px;accent-color:#fff;display:block}
+.bar{margin-top:22px}.bar .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px}.bar .tr{position:relative;height:46px;background:rgb(0 0 0/.24);border-radius:6px;margin-top:6px}
+.bar .fl{height:100%;border-radius:6px;background:#fff;transition:width .25s}.bar .tr::after{content:"";position:absolute;left:16.667%;top:-6px;bottom:-6px;border-left:3px dashed #1d1211}
+.rate .fine{margin-top:22px;max-width:46em}
+</style>
+<section class="band rate" id="rate"><div class="in">
+  <h2>攻擊者一直換 IP，就改數指紋</h2>
+  <p class="lead">假設同一支程式 5 分鐘內送出 600 次登入，限速上限是 100 次。拖動滑桿，讓它分散到更多 IP。</p>
+  <label for="ips">分散到幾個 IP<output id="ipn" for="ips"></output></label>
+  <input type="range" id="ips" min="1" max="60" value="30">
+  <div class="bar"><div class="hd"><span id="b1t"></span><b id="b1r"></b></div><div class="tr"><div class="fl" id="b1"></div></div></div>
+  <div class="bar"><div class="hd"><span>按 JA4 計數，這個指紋 600 次</span><b>超過上限，擋下</b></div><div class="tr"><div class="fl" style="width:100%"></div></div></div>
+  <p class="note" style="color:#fff;margin-top:14px">虛線是上限 100 次。數字為教學示例。</p>
+  <p class="fine"><b>別急著全站套用。</b>同版 Chrome 的正常客戶也共用同一個 JA4，單獨用它計數會一起被擋。請限縮到登入這類路徑，或搭配其他條件。</p>
+</div></section>
+
+<style>
+.prod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);margin-top:30px}.prod ul{padding-left:1.2em;margin-top:10px}.prod li{margin-top:8px}.prod h3{font-size:24px;font-weight:900}
+@media(max-width:720px){.prod{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="in">
+  <h2>Cloudflare 和 AWS 都能用，重點不同</h2>
+  <div class="prod">
+    <div><h3>Cloudflare：看指紋的口碑</h3><ul>
+      <li>可用在自訂規則、限速規則、轉換規則與 Workers。</li>
+      <li>規則欄位是 <code>cf.bot_management.ja4</code>。</li>
+      <li>額外提供 JA4 Signals，統計這個指紋近 1 小時的全網行為。</li>
+      <li>需要 Enterprise 方案並加購 Bot Management。</li></ul></div>
+    <div><h3>AWS WAF：比對和限速</h3><ul>
+      <li>2025 年 3 月 6 日公告支援 JA4 比對，可放行已知客戶端或封鎖惡意來源。</li>
+      <li>JA3、JA4 都能當限速規則的計數依據。</li>
+      <li>適用 CloudFront 與 ALB。GovCloud（美國）、中國、墨爾本、特拉維夫、馬來西亞區域，公告時還不能拿指紋計數。</li>
+      <li>沒有額外費用，照一般 WAF 計價。</li></ul></div>
+  </div>
+</div></section>
+
+<style>
+.quiz{background:var(--pink)}.q{margin-top:32px;padding-top:24px;border-top:3px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px clamp(24px,4vw,56px)}.q p{margin-top:6px}
+.q .ch{display:grid;gap:8px;align-content:start}.q button{min-height:48px;text-align:left;padding:10px 16px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+.q button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.q .fb{margin:4px 0 0;min-height:3.4em}.q .fb b{color:var(--hot)}
+@media(max-width:720px){.q{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band quiz" id="quiz"><div class="in">
+  <h2>換你值班：這四通告警怎麼處理？</h2>
+  <p class="lead">情境為教學虛構。選錯也沒關係，每個選項都有說明。</p>
+  <div id="qs"></div><p id="score" style="margin-top:28px;font-weight:700" aria-live="polite"></p>
+</div></section>
+
+<style>
+.plan{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(28px,5vw,72px);margin-top:28px}.plan ol{padding-left:1.4em}.plan ol li{padding:0 0 16px 6px}.plan ol li::marker{font-weight:900;color:var(--hot)}.plan ul{padding-left:1.2em;margin-top:8px}.plan li+li{margin-top:6px}
+@media(max-width:720px){.plan{grid-template-columns:minmax(0,1fr)}}
+footer{background:var(--ink);color:var(--bg)}footer ul{padding-left:1.2em;margin-top:10px}footer li{margin-top:8px;overflow-wrap:anywhere}footer .note{color:inherit}
+</style>
+<section class="band" id="plan"><div class="in">
+  <h2>上線前，照這五步走</h2>
+  <div class="plan">
+    <ol>
+      <li><b>先收集。</b>在 CDN、WAF 或負載平衡器記下每筆請求的 JA4，標出自家 App、合作夥伴和主流瀏覽器。</li>
+      <li><b>先觀察，不封鎖。</b>用 Count 或 Log 動作跑一段時間，看會打到誰。</li>
+      <li><b>從限速或<a href="#challenge">挑戰</a>開始。</b>誤判時，客戶還有路可走。</li>
+      <li><b>替「矛盾」評分，不替指紋評分。</b>JA4 至少要搭配來源 IP，再看路徑與帳號行為。只養一份封鎖清單，很快就過時。</li>
+      <li><b>定期重看名單。</b>瀏覽器一更新，指紋就可能換掉。</li>
+    </ol>
+    <div><h3>看得出是什麼程式，看不出想做什麼，更認不出是誰</h3><ul>
+      <li><b>大家共用。</b>同版 Chrome 的幾百萬人，可能是同一個指紋，別拿來當訪客編號。</li>
+      <li><b>可以仿冒。</b>uTLS、curl-impersonate 這類工具能照抄瀏覽器的招呼。</li>
+      <li><b>抓不到真瀏覽器。</b>用 Playwright 操控的 Chrome，指紋和一般 Chrome 一樣。</li>
+      <li><b>不一定每筆都有。</b>算不出來時要視為符合或不符合，得先設定好。</li>
+    </ul><p class="note" style="margin-top:16px">五步與限制為綜合資料與常見實務整理。</p></div>
+  </div>
+</div></section>
+<footer class="band"><div class="in"><h3>資料來源</h3><ul>
+  <li><a href="https://www.twister5.com.tw/post/ja4-fingerprint-cloudflare/">極風雲創：JA4 指紋與 JA4 Signals</a></li>
+  <li><a href="https://juejin.cn/post/7503539598762901545">掘金：JA3 與 JA4 指紋介紹</a>（文中的 JA4 範例與官方格式不同，本頁以 FoxIO 規格為準）</li>
+  <li><a href="https://aws.amazon.com/tw/about-aws/whats-new/2025/03/aws-waf-ja4-fingerprinting-aggregation-ja3-ja4-fingerprints-rate-based-rules/">AWS：WAF 新增 JA4 指紋與限速彙總</a></li>
+  <li><a href="https://ipscanner.io/zh_hk/blog/%E4%BB%80%E9%BA%BC%E6%98%AFja4%E6%8C%87%E7%B4%8B%E8%BE%A8%E8%AD%98">IPScanner：什麼是 JA4 指紋辨識</a></li>
+  <li><a href="https://browserinsight.net/zh-TW/blog/tls-fingerprinting-explained">BrowserInsight：TLS 指紋解說</a>（文中說 JA3 會納入 GREASE，與 JA3 原始規格不同，本頁以原始規格為準）</li>
+  <li>補充查證：<a href="https://github.com/salesforce/ja3">JA3 原始規格</a>、<a href="https://github.com/FoxIO-LLC/ja4/blob/main/technical_details/JA4.md">FoxIO JA4 規格</a>、<a href="https://developers.cloudflare.com/bots/additional-configurations/ja3-ja4-fingerprint/">Cloudflare 文件</a>、<a href="https://docs.aws.amazon.com/waf/latest/APIReference/API_JA4Fingerprint.html">AWS WAF API 文件</a>、<a href="https://www.doit.com/blog/ja3-and-ja4-fingerprints-in-aws-waf-and-beyond">DoiT：JA3 與 JA4 命名由來</a>、<a href="https://www.iana.org/assignments/tls-extensiontype-values/tls-extensiontype-values.xhtml">IANA TLS 擴充清單</a>、<a href="https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/">Cloudflare 挑戰類型</a>、<a href="https://docs.aws.amazon.com/waf/latest/developerguide/waf-captcha-and-challenge.html">AWS CAPTCHA 與 Challenge</a></li>
+</ul></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// ---- 雜湊：MD5（JA3）與 SHA-256（JA4）
+const rl=(x,n)=>x<<n|x>>>32-n,rr=(x,n)=>x>>>n|x<<32-n,hex=n=>(n>>>0).toString(16).padStart(8,'0');
+const pad=(s,le)=>{const b=[...new TextEncoder().encode(s)],n=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);const w=[];while(b.length)w.push(b.splice(0,4).reduce((a,c,i)=>a|c<<(le?8*i:24-8*i),0));le?w.push(n,0):w.push(0,n);return w};
+const md5=s=>{const w=pad(s,true),R=[[7,12,17,22],[5,9,14,20],[4,11,16,23],[6,10,15,21]];let h=[0x67452301,0xefcdab89|0,0x98badcfe|0,0x10325476];
+  for(let o=0;o<w.length;o+=16){let [a,b,c,d]=h;for(let i=0;i<64;i++){const q=i>>4,f=[b&c|~b&d,d&b|~d&c,b^c^d,c^(b|~d)][q],g=[i,5*i+1,3*i+5,7*i][q]%16;const t=a+f+w[o+g]+Math.floor(2**32*Math.abs(Math.sin(i+1)))|0;[a,d,c,b]=[d,c,b,b+rl(t,R[q][i%4])|0]}h=[a,b,c,d].map((v,i)=>v+h[i]|0)}
+  return h.map(v=>hex(v).match(/../g).reverse().join('')).join('')};
+const pr=[];for(let n=2;pr.length<64;n++)if(pr.every(p=>n%p))pr.push(n);const fr=x=>(x-Math.floor(x))*2**32|0,K=pr.map(p=>fr(Math.cbrt(p)));
+const sha=s=>{const m=pad(s);let h=pr.slice(0,8).map(p=>fr(Math.sqrt(p)));
+  for(let o=0;o<m.length;o+=16){const w=m.slice(o,o+16);let [a,b,c,d,e,f,g,j]=h;for(let i=0;i<64;i++){if(i>15){const x=w[i-15],y=w[i-2];w[i]=w[i-16]+(rr(x,7)^rr(x,18)^x>>>3)+w[i-7]+(rr(y,17)^rr(y,19)^y>>>10)|0}
+    const t=j+(rr(e,6)^rr(e,11)^rr(e,25))+(e&f^~e&g)+K[i]+w[i]|0,u=(rr(a,2)^rr(a,13)^rr(a,22))+(a&b^a&c^b&c)|0;[j,g,f,e,d,c,b,a]=[g,f,e,d+t|0,c,b,a,t+u|0]}h=[a,b,c,d,e,f,g,j].map((v,i)=>v+h[i]|0)}
+  return h.map(hex).join('')};
+// ---- Chrome 的 ClientHello
+const EXT={'0000':'server_name','0017':'extended_master_secret','ff01':'renegotiation_info','000a':'supported_groups','000b':'ec_point_formats','0023':'session_ticket','0010':'alpn','0005':'status_request','000d':'signature_algorithms','0012':'signed_cert_timestamp','0033':'key_share','002d':'psk_key_exchange_modes','002b':'supported_versions','001b':'compress_certificate','4469':'application_settings','fe0d':'encrypted_client_hello'};
+const CIPH='1301,1302,1303,c02b,c02f,c02c,c030,cca9,cca8,c013,c014,009c,009d,002f,0035'.split(','),SIG='0403,0804,0401,0503,0805,0501,0806,0601';
+const num=a=>a.map(x=>parseInt(x,16)).join('-');
+const ja3=e=>md5(`771,${num(CIPH)},${num(e)},4588-29-23-24,0`);
+const ja4=o=>{const q=o.net==='q',v=q?'13':o.ver;let c=CIPH,e=Object.keys(EXT);
+  if(q){c=c.slice(0,3);e=e.concat('0039')}else if(v==='12'){c=c.slice(3);e=e.filter(x=>!['0033','002d','002b','fe0d'].includes(x))}
+  if(o.cut==='y')c=c.slice(0,-1);if(o.sni==='i')e=e.filter(x=>x!=='0000');
+  const n=a=>String(a.length).padStart(2,'0'),cs=[...c].sort().join(','),es=e.filter(x=>x!=='0000'&&x!=='0010').sort().join(',')+'_'+SIG;
+  return{seg:[o.net,v,o.sni,n(c),n(e),q?'h3':o.alpn,sha(cs).slice(0,12),sha(es).slice(0,12)],cs,es}};
+const join=s=>s.slice(0,6).join('')+'_'+s[6]+'_'+s[7];
+// ---- 畫指紋：雜湊值決定紋路
+const draw=(cv,seed)=>{let s=parseInt(sha(seed).slice(0,8),16);const r=()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/2**32};
+  const W=cv.width,H=cv.height,g=cv.getContext('2d'),im=g.createImageData(W,H),col=getComputedStyle(cv).color.match(/[\d.]+/g).map(Number);
+  const cx=.4+r()*.2,cy=.4+r()*.14,sp=[-2,-1,1,2,0][r()*5|0],asp=.68+r()*.2,ti=(r()-.5)*.9,a1=.02+r()*.035,p1=r()*6,a2=.02+r()*.03,p2=r()*6,F=128+r()*18;
+  const mi=Array.from({length:9},()=>[r(),r()*1.25,r()<.5?-1:1]),ct=Math.cos(ti),st=Math.sin(ti);
+  for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k+=4){const X=x/W,Y=y/W,ex=(X-.5)/.47,ey=(Y-.625)/.6,ed=Math.abs(ex)**2.3+Math.abs(ey)**2.3+.035*Math.sin(X*21+p1)+.03*Math.sin(Y*17+p2);if(ed>1)continue;
+    const dx=X-cx,dy=Y-cy;let u=dx*ct-dy*st,v=(dx*st+dy*ct)*asp;u+=a1*Math.sin(v*11+p1);v+=a2*Math.sin(u*9+p2);
+    const down=Math.max(0,Y-cy-.22);let ph=Math.sqrt(u*u+v*v+.0004)*F*(1-down*.35)+sp*Math.atan2(v,u);
+    for(const m of mi)ph+=m[2]*Math.atan2(Y-m[1],X-m[0]);
+    const pr=.18+.32*Math.sin(X*7+p2)*Math.sin(Y*6+p1)+.3*Math.sin(X*83+Y*31)*Math.sin(Y*97-X*23),a=Math.min(1,Math.max(0,(Math.sin(ph)+pr)*2.4+.5))*Math.min(1,(1-ed)*9);
+    im.data[k]=col[0];im.data[k+1]=col[1];im.data[k+2]=col[2];im.data[k+3]=a*255}
+  g.putImageData(im,0,0)};
+const press=c=>{c.classList.remove('stamp');void c.offsetWidth;c.classList.add('stamp')};
+// ---- 狀態
+const BASE={net:'t',ver:'13',sni:'d',alpn:'h2',cut:'n'},S={o:{...BASE},sel:0,ord:Object.keys(EXT),seen:[],ips:30,ans:{},ck:{ua:'c',fp:'g',ip:'d',br:'n'}},ref=ja4(BASE).seg;
+const hero=()=>{const h=ja3(S.ord),f=join(ref);if(!S.seen.includes(h))S.seen.push(h);
+  $('h3').textContent=h;$('h4').innerHTML=f.replace(/_/g,'_<wbr>');$('n3').textContent=`看過 ${S.seen.length} 種，像 ${S.seen.length} 個不同程式`;$('n4').textContent='始終 1 種，認得是同一個';if(S.seen.length<2)$('n3').textContent='目前 1 種';
+  $('order').innerHTML=S.ord.map(x=>`<li>${EXT[x]}</li>`).join('');draw($('p3'),h);draw($('p4'),f)};
+$('shuffle').onclick=()=>{for(let i=S.ord.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[S.ord[i],S.ord[j]]=[S.ord[j],S.ord[i]]}hero();press($('p3'));press($('p4'));save()};
+// ---- TLS 擴充說明
+const EG=[['想去哪、想怎麼談',{'0000':['我要去這個網域','伺服器同時放很多網站，要靠它選對憑證。'],'0010':['我想用這個版本的 HTTP','例如 HTTP/2 或 HTTP/1.1。'],'4469':['我想提早交換 HTTP/2 設定','Chrome 自家使用的擴充，本身就是一個明顯特徵。']}],
+ ['會哪些加密方式',{'002b':['我支援這些 TLS 版本','TLS 1.3 就是在這裡宣告的。'],'000a':['我會這些金鑰交換方法','包含傳統橢圓曲線，也包含新的抗量子組合。'],'0033':['這是我的公開金鑰材料','先附上，就能少來回一趟。'],'000d':['我接受這些簽章方式','用來檢查伺服器憑證是不是真的。'],'000b':['我看得懂這種橢圓曲線格式','主要為了相容舊版 TLS。']}],
+ ['想省時間',{'0023':['我想用上次的票券快速恢復連線','之前連過，就不用從頭談起。'],'002d':['恢復連線時，我接受這些做法','搭配 TLS 1.3 的快速恢復使用。'],'001b':['你可以把憑證壓縮後再給我','檔案變小，連線比較快。']}],
+ ['想更安全',{'fe0d':['我把真正要去的網域加密了','簡稱 ECH，讓路上的人看不到你要去哪個網站。'],'0005':['請順便告訴我憑證有沒有被撤銷','不必自己再去問發證單位。'],'0012':['請給我憑證公開登錄的證明','用來發現偷偷簽發的憑證。'],'0017':['請用更安全的方式產生主金鑰','修補舊版 TLS 的弱點。'],'ff01':['重新協商時請防止被插隊','同樣是修補舊版 TLS 的弱點。']}]];
+const exs=(k,f)=>{$('exg').innerHTML=EG.map(([t,o])=>`<h3>${t}</h3><div class="g mono">${Object.keys(o).sort().map(x=>`<button type="button" data-e="${x}" aria-pressed="${x===k}">${EXT[x]}</button>`).join('')}</div>`).join('');
+  const d=EG.map(g=>g[1][k]).find(Boolean);$('exd').innerHTML=`<h3>「${d[0]}」</h3><p class="mono note">${EXT[k]}，編號 0x${k}</p><p>${d[1]}</p><p>${k==='0000'||k==='0010'?'JA4 把它放在第一段直接顯示，所以不再放進第三段雜湊。':'JA4 會把它的編號排序後，算進第三段雜湊。'}</p>${k==='0000'?'<p>到<a href="#lab">拆解 JA4</a>改成直接用 IP，數量就會從 16 變成 15。</p>':''}`;if(f)$('exg').querySelector(`[data-e="${k}"]`).focus({preventScroll:true})};
+$('exg').onclick=e=>{const b=e.target.closest('button');if(b)exs(b.dataset.e,true)};
+// ---- 拆解
+const CTL=[['net','連線方式',[['t','TCP'],['q','QUIC（HTTP/3）']]],['ver','最高支援的 TLS 版本',[['13','1.3'],['12','1.2']]],['sni','連去哪裡',[['d','網域名稱'],['i','直接用 IP']]],['alpn','想用的 HTTP 版本',[['h2','HTTP/2'],['h1','HTTP/1.1']]],['cut','加密套件',[['n','全部保留'],['y','拿掉一個']]]];
+$('ctl').innerHTML=CTL.map(([k,t,o])=>`<fieldset><legend>${t}</legend><div class="opts">${o.map(([v,l])=>`<label><input type="radio" name="${k}" id="${k}-${v}" value="${v}"><span>${l}</span></label>`).join('')}</div></fieldset>`).join('')+'<button class="go" id="reset">恢復成 Chrome</button>';
+const info=(i,r)=>{const s=r.seg;return[
+ ['連線方式',s[0]==='t'?'t 代表 TLS 走在 TCP 上。':'q 代表走 QUIC，也就是 HTTP/3 用的協定。','另外 d 代表 DTLS。'],
+ ['TLS 版本',`客戶端最高支援 TLS 1.${s[1][1]}。`,'現代瀏覽器都支援 1.3；停在 1.2 的，常是舊程式或舊套件。'],
+ ['連去哪裡',s[2]==='d'?'d 代表有帶網域名稱（SNI）。':'i 代表沒帶網域名稱，通常是直接連 IP。','一般人上網都用網域，直接連 IP 值得多看一眼。'],
+ ['加密套件數量',`報出了 ${+s[3]} 種加密套件。`,'瀏覽器隨機塞入的填充值（GREASE）不算在內。'],
+ ['TLS 擴充數量',`帶了 ${+s[4]} 個 TLS 擴充。`,'GREASE 同樣不算。'],
+ ['想用的 HTTP 版本',`${s[5]} 代表首選是 ${{h2:'HTTP/2',h1:'HTTP/1.1',h3:'HTTP/3'}[s[5]]}。`,'取 ALPN 第一個值的頭尾兩個字元。自稱 Chrome 卻只想用 HTTP/1.1，就有點可疑。'],
+ ['加密套件雜湊','把加密套件排序後做 SHA-256，取前 12 碼。','少一種套件，整段就不同；只換順序則不變。',r.cs],
+ ['TLS 擴充雜湊','把 TLS 擴充排序，接上簽章演算法，再做 SHA-256 取前 12 碼。','網域與 HTTP 版本不放進來，因為第一段已經有了。',r.es]][i]};
+const lab=()=>{const r=ja4(S.o),q=S.o.net==='q',df=r.seg.map((x,i)=>x!==ref[i]),B=i=>`<button type="button" data-i="${i}" class="${df[i]?'diff':''}" aria-pressed="${S.sel===i}" aria-label="${info(i,r)[0]} ${r.seg[i]}">${r.seg[i]}</button>`;
+  $('segs').innerHTML=[0,1,2,3,4,5].map(B).join('')+'<span>_</span>'+B(6)+'<span>_</span>'+B(7);
+  const n=df.filter(Boolean).length;$('sum').textContent=n?`和 Chrome 相比，${n} 格不同`:'目前就是 Chrome 的指紋，全長 36 個字元';
+  const t=info(S.sel,r);$('tell').innerHTML=`<h3>${t[0]}</h3><p>${t[1]}</p><p>${t[2]}</p>${t[3]?`<code>${t[3].replace(/([,_])/g,'$1<wbr>')}</code>`:''}`;
+  for(const[k,,o]of CTL)for(const[v]of o){const e=$(k+'-'+v);e.checked=S.o[k]===v;e.disabled=q&&(k==='ver'||k==='alpn')}};
+$('segs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sel=+b.dataset.i;lab();$('segs').querySelector(`[data-i="${S.sel}"]`).focus();save()};
+$('ctl').onchange=e=>{S.o[e.target.name]=e.target.value;S.sel={net:0,ver:1,sni:2,alpn:5,cut:6}[e.target.name];lab();save()};
+$('reset').onclick=()=>{S.o={...BASE};S.sel=0;lab();save()};
+// ---- 對口供
+const CK=[['ua','名牌：User-Agent 寫什麼',[['c','Chrome'],['s','程式工具']],'會失準：任何人都能改寫。'],
+ ['fp','口音：JA4 像什麼',[['c','Chrome'],['g','Go 程式'],['p','檢查設備']],'會失準：有人用 uTLS 仿冒，或中間有檢查設備。'],
+ ['ip','從哪裡來',[['h','住宅網路'],['d','機房']],'會失準：攻擊者租用住宅 IP。'],
+ ['br','瀏覽器有沒有自動化痕跡',[['n','沒有'],['y','有']],'會失準：工具會把痕跡修掉。']];
+$('ckc').innerHTML=CK.map(([k,t,o,f])=>`<fieldset><legend>${t}</legend><div class="opts">${o.map(([v,l])=>`<label><input type="radio" name="ck-${k}" id="ck-${k}-${v}" value="${v}"><span>${l}</span></label>`).join('')}</div><p class="note">${f}</p></fieldset>`).join('');
+const judge=({ua,fp,ip,br})=>{
+  if(fp==='p')return['mid','先別擋，查來源','指紋屬於中間的檢查設備，看不出背後是誰。可能是一整家公司的正常員工。','確認來源是不是已知企業，再決定規則。'];
+  if(ua==='c'&&fp==='g')return ip==='d'?['','明顯對不上','名牌寫 Chrome，口音是 Go 程式，人還在機房。三條線索指向偽裝的自動化程式。','可以擋下，或要求通過挑戰。']:['','名牌和口音不符','自稱 Chrome，底層卻是 Go 程式。住宅 IP 不能替它洗清嫌疑，因為住宅 IP 租得到。','要求通過挑戰，並限制速率。'];
+  if(ua==='s'&&fp==='c')return['','少見的矛盾','自稱程式工具，口音卻是 Chrome。可能是仿冒工具設定不全，也可能只是有人改了 User-Agent。','要求通過挑戰，留下紀錄。'];
+  if(ua==='s')return['mid','誠實的程式','名牌和口音一致，它沒有假裝成人。好壞要看它該不該來。','用 API 金鑰、憑證或爬蟲政策決定。'];
+  if(br==='y')return['','真瀏覽器，但有程式在操控','指紋完全正常，單看 JA4 會放行。是自動化痕跡露了餡。','要求通過挑戰，並觀察操作節奏。'];
+  if(ip==='d')return['mid','再多看一眼','口供一致，但一般人很少從機房上網。可能是 VPN 或雲端桌面，也可能是仿冒得很像的程式。','先放行並記錄，敏感操作加強驗證。'];
+  return['ok','多半是真人','四條線索說法一致。不過仿冒指紋加上住宅 IP，也能做出同樣結果。','放行，帳號行為仍要持續監控。']};
+const check=()=>{const v=judge(S.ck);$('vd').className='vd '+v[0];$('vd').innerHTML=`<h3>${v[1]}</h3><p>${v[2]}</p><p><b>建議：</b>${v[3].replace('挑戰','<a href="#challenge">挑戰</a>')}</p>`;for(const[k]of CK)$(`ck-${k}-${S.ck[k]}`).checked=true};
+$('ckc').onchange=e=>{S.ck[e.target.name.slice(3)]=e.target.value;check();save()};
+// ---- 挑戰
+const SH={t:'<path d="M12 3 22 21H2z"/>',c:'<circle cx="12" cy="12" r="9"/>',q:'<path d="M4 4h16v16H4z"/>'},TI=[...'tcqctq'];
+const CH=[['背景檢查','瀏覽器在背後自動跑一小段程式，使用者不用動手。Cloudflare 叫非互動式挑戰，AWS WAF 叫 Challenge。',['自動通過，幾乎無感','過不了，因為不會執行 JavaScript','可能通過，要靠其他線索']],
+ ['點一下確認','請使用者點一下。Cloudflare 建議用 Managed Challenge，由系統依風險決定只做背景檢查，還是要人動手。',['點一下就過','過不了，看不到也點不到','可能通過，不能只靠這關']],
+ ['圖形題','請使用者解一道小題目，也就是常說的 CAPTCHA。AWS WAF 有這個動作。',['過得了，但最花時間','過不了','比較難，但仍可能找人或用工具代解']]];
+let ch=0,done='',pick=new Set();const again='<button type="button" class="go" data-x="again">再試一次</button>';
+const chal=()=>{$('chtabs').innerHTML=CH.map((c,i)=>`<label><input type="radio" name="cht" id="cht-${i}" value="${i}" ${i===ch?'checked':''}><span>${c[0]}</span></label>`).join('');
+  $('chd').textContent=CH[ch][1];$('who').innerHTML=['真人用瀏覽器','簡單腳本，例如 curl','被操控的真瀏覽器'].map((w,i)=>`<dt>${w}</dt><dd class="${i===1?'hot':''}">${CH[ch][2][i]}</dd>`).join('');scr()};
+const scr=()=>{$('scr').innerHTML=done==='ok'?`<h3>已通過，歡迎進入網站</h3><p>系統發給你一張通行憑證，有效期間內不會再問。</p>${again}`:done==='no'?`<h3>答案不對，還不能進入</h3><p>正確答案是兩個三角形。</p>${again}`:
+  ch===0?'<div class="spin"></div><h3>正在確認您的瀏覽器</h3><p>不用做任何事，請稍候。</p><button type="button" class="go" data-x="ok">讓檢查完成</button>':
+  ch===1?'<h3>請確認您是真人</h3><button type="button" class="tick" data-x="ok"><i></i>我是真人</button>':
+  `<h3>請點出所有三角形</h3><div class="tiles">${TI.map((t,i)=>`<button type="button" data-t="${i}" aria-pressed="${pick.has(i)}" aria-label="${{t:'三角形',c:'圓形',q:'正方形'}[t]}"><svg viewBox="0 0 24 24">${SH[t]}</svg></button>`).join('')}</div><button type="button" class="go" data-x="check">送出答案</button>`};
+$('chtabs').onchange=e=>{ch=+e.target.value;done='';pick.clear();chal();$('cht-'+ch).focus()};
+$('scr').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{x,t}=b.dataset;
+  if(t!=null){pick.has(+t)?pick.delete(+t):pick.add(+t);scr();$('scr').querySelector(`[data-t="${t}"]`).focus();return}
+  if(x==='again'){done='';pick.clear()}else done=x==='check'?(TI.every((k,i)=>(k==='t')===pick.has(i))?'ok':'no'):'ok';scr();$('scr').querySelector('button').focus()};
+// ---- 限速
+const rate=()=>{const n=S.ips,a=600/n,over=a>100;$('ips').value=n;$('ipn').textContent=n+' 個';$('b1t').textContent=`按 IP 計數，每個 IP 約 ${Math.round(a)} 次`;$('b1r').textContent=over?'超過上限，擋下':'沒超過上限，全數溜過';$('b1').style.width=a/6+'%'};
+$('ips').oninput=e=>{S.ips=+e.target.value;rate();save()};
+// ---- 測驗
+const Q=[
+ ['登入頁湧入失敗嘗試','來自 900 個 IP，User-Agent 都寫最新版 Chrome。但 JA4 全都一樣，開頭是 t12d1209h1。',1,[
+  ['按 IP 限速','每個 IP 只試幾次，都碰不到上限。'],
+  ['登入路徑按 JA4 限速，登入頁面加上挑戰','名牌寫新版 Chrome，口音卻只會 TLS 1.2 和 HTTP/1.1，對不上。集中數指紋才抓得到。'],
+  ['User-Agent 正常，先放行','User-Agent 可以隨便寫，不能當證據。']]],
+ ['某個 JA4 流量衝上第一名','Cloudflare 統計顯示，近 1 小時有 94% 的請求自稱瀏覽器，98% 使用 HTTP/2 或 HTTP/3。同事問要不要直接封鎖。',1,[
+  ['立刻封鎖這個 JA4','這很像主流瀏覽器的新版指紋，一封就會擋掉大量真實客戶。'],
+  ['不封，改看路徑與帳號行為','量大不等於惡意。比率顯示它多半是瀏覽器，要靠其他訊號找出異常。'],
+  ['改封 JA3','JA3 遇到隨機排序就會變，封了沒效，還可能誤傷。']]],
+ ['合作夥伴的排程被當成機器人擋下','對方的程式每天固定時間呼叫 API，JA4 長期不變。',2,[
+  ['只要 JA4 相符就永久放行','指紋可以模仿，用同一套件的其他程式也可能相同，等於開了後門。'],
+  ['關掉整條 Bot 規則','為了一個夥伴，所有入口都少了一層保護。'],
+  ['JA4 加上來源 IP 與憑證驗證，一起符合才放行','JA4 是輔助線索，身分仍要靠憑證或金鑰確認。']]],
+ ['一家企業客戶全公司都登不進來','他們的 User-Agent 各種瀏覽器都有，JA4 卻完全相同，也不像任何瀏覽器。來源是該公司的固定 IP。',0,[
+  ['先確認對方是否有 HTTPS 檢查設備，再為這個來源調整規則','檢查設備會用自己的指紋重新連線，所以全公司看起來都一樣。'],
+  ['指紋和 User-Agent 不符，維持封鎖','不符是線索，不是定罪。這裡有合理的解釋，維持封鎖會擋掉一整家客戶。'],
+  ['把這個 JA4 加入全站白名單','同款設備的其他公司，甚至攻擊者，也可能有相同指紋。放行要限縮在這個來源。']]]];
+const quiz=()=>{$('qs').innerHTML=Q.map(([t,d,ok,o],i)=>{const a=S.ans[i];return`<div class="q"><div><h3>${t}</h3><p>${d}</p></div><div class="ch">${o.map((x,j)=>`<button type="button" data-q="${i}" data-a="${j}" aria-pressed="${a===j}">${x[0]}</button>`).join('')}<p class="fb" aria-live="polite">${a==null?'':`<b>${a===ok?'判斷正確。':'再想想。'}</b>${o[a][1]}`}</p></div></div>`}).join('');
+  const k=Object.keys(S.ans);$('score').textContent=k.length?`已處理 ${k.length} 通，答對 ${k.filter(i=>S.ans[i]===Q[i][2]).length} 通`:''};
+$('qs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{q,a}=b.dataset;S.ans[q]=+a;quiz();$('qs').querySelector(`[data-q="${q}"][data-a="${a}"]`).focus();save()};
+// ---- 啟動、還原、換主題時重畫
+const hot=window.claude?.hot;function save(){hot?.snapshot?.(()=>S)}
+const all=()=>{hero();exs('0000');lab();check();chal();rate();quiz()};all();
+hot?.ready?.(d=>{if(d?.o&&d?.ord){Object.assign(S,d);all()}});
+const re=()=>{draw($('p3'),$('h3').textContent);draw($('p4'),$('h4').textContent)};
+const mo=new MutationObserver(re);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',re);
+}
+</script>
+</body>
+</html>
