@@ -4,33 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research｜研究清單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Noto+Sans+TC:wght@500;700;900&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--fg:#1d2430;--muted:#667085;--line:#e4e7ec;--accent:#1d5fd0}
-@media (prefers-color-scheme:dark){:root{--bg:#10141b;--card:#181e28;--fg:#e8ecf2;--muted:#98a2b3;--line:#2a3342;--accent:#7aa9ff}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
-main{max-width:680px;margin:0 auto;padding:48px 20px}
-h1{margin:0 0 32px;font-size:1.8rem}
-h2{font-size:.95rem;color:var(--muted);margin:32px 0 10px}
-ul{list-style:none;margin:0;padding:0}
-li+li{margin-top:10px}
-a{display:block;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--fg);text-decoration:none}
-a:hover,a:focus-visible{border-color:var(--accent);color:var(--accent)}
+:root{--blue:#3367de;--ink:#111;--cream:#f6eee0;--lime:#cde658;--yellow:#ecbb58;--red:#cc6561;--teal:#64b9b0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:500 16px/1.6 "Noto Sans TC",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{background:var(--blue) linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px) 0 0/100% 72px;border-bottom:4px solid var(--ink);color:#fff}
+header>div{background:linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px) 0 0/72px 100%;padding:64px 0 72px}
+.tag{display:inline-block;margin:0;padding:10px 18px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:8px;font:700 14px "Space Mono",monospace;letter-spacing:.08em}
+h1{margin:24px 0 8px;font:900 clamp(3rem,10vw,6rem)/1.1 "Archivo Black","Noto Sans TC",sans-serif}
+.marquee{overflow:hidden;white-space:nowrap;background:var(--lime);border-bottom:4px solid var(--ink);padding:14px 0;font:400 18px "Archivo Black","Noto Sans TC",sans-serif}
+.marquee div{display:inline-block;animation:run 20s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marquee div{animation:none}}
+section{padding:56px 0 8px}
+h2{margin:0 0 24px;font-size:1.6rem;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.card{display:flex;flex-direction:column;min-height:220px;padding:24px;border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.card:hover,.card:focus-visible{transform:translate(-3px,-3px);box-shadow:10px 10px 0 var(--ink)}
+.num{font:700 24px "Space Mono",monospace}
+.title{margin:16px 0 24px;font-size:1.35rem;font-weight:900;line-height:1.4}
+.go{margin-top:auto;padding-top:14px;border-top:3px solid var(--ink);font:700 14px "Space Mono","Noto Sans TC",monospace}
+.yellow{background:var(--yellow)}.red{background:var(--red)}.teal{background:var(--teal)}
+footer{height:64px}
 </style>
 </head>
 <body>
-<main>
+<header><div><div class="wrap">
+<p class="tag">SECURITY RESEARCH NOTES</p>
 <h1>研究清單</h1>
-
+</div></div></header>
+<div class="marquee" aria-hidden="true"><div><span id="m">AI 安全 • OWASP GENAI • AGENTIC AI • 威脅研究 • ARTEX • AI 安全 • OWASP GENAI • AGENTIC AI • 威脅研究 • ARTEX •&nbsp;</span><span>AI 安全 • OWASP GENAI • AGENTIC AI • 威脅研究 • ARTEX • AI 安全 • OWASP GENAI • AGENTIC AI • 威脅研究 • ARTEX •&nbsp;</span></div></div>
+<main class="wrap">
+<section>
 <h2>AI 安全風險框架（OWASP）</h2>
-<ul>
-<li><a href="https://bojack-tw.github.io/OWASP-GenAI-LLM-Top-10/">OWASP GenAI Top 10 · 2026 簡報目錄</a></li>
-<li><a href="https://bojack-tw.github.io/OWASP-Top-10-for-Agentic_Applications/">OWASP Agentic Top 10 · 2026 簡報目錄</a></li>
-</ul>
-
+<div class="grid">
+<a class="card yellow" href="https://bojack-tw.github.io/OWASP-GenAI-LLM-Top-10/"><span class="num">01</span><span class="title">OWASP GenAI Top 10 · 2026 簡報目錄</span><span class="go">前往閱讀 →</span></a>
+<a class="card teal" href="https://bojack-tw.github.io/OWASP-Top-10-for-Agentic_Applications/"><span class="num">02</span><span class="title">OWASP Agentic Top 10 · 2026 簡報目錄</span><span class="go">前往閱讀 →</span></a>
+</div>
+</section>
+<section>
 <h2>AI 攻擊工具與威脅研究</h2>
-<ul>
-<li><a href="https://bojack-tw.github.io/ARTEX-Research/">ARTEX 是什麼</a></li>
-</ul>
+<div class="grid">
+<a class="card red" href="https://bojack-tw.github.io/ARTEX-Research/"><span class="num">03</span><span class="title">ARTEX 是什麼</span><span class="go">前往閱讀 →</span></a>
+</div>
+</section>
 </main>
+<footer></footer>
 </body>
 </html>
