@@ -3,10 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OWASP API Security Top 10 互動教學</title>
-<meta name="description" content="用生活比喻和互動操作認識 OWASP API Security Top 10 2023，並對照 OWASP ASVS 5.0。">
-<meta http-equiv="refresh" content="0;url=API1-BOLA.html">
-<link rel="canonical" href="API1-BOLA.html">
+<title>OWASP API Security Top 10 互動教學總表</title>
+<meta name="description" content="OWASP API Security Top 10 2023 互動教學的總表頁，繁體中文。十張卡片各用一個生活比喻說明一項 API 風險，標示與 2019 版的名次變化，點開就進入該單元，下方有十項風險的評等一覽表。白底、細襯線大標、天空色柔焦漸層。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fff;--ink:#29251e;--soft:#625e57;--line:#e5e5e5;--card:#f7f6f6;--night:#28241e;--night2:#38342d;--red:#b3261e;--redbg:#fbe7e4;--ok:#1d6b43;--okbg:#e4f2ea;
+--serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--mono:ui-monospace,Menlo,Consolas,"Noto Sans TC",monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{color-scheme:light;margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;text-wrap:balance}h1{font-size:clamp(34px,4.6vw,56px);line-height:1.2;letter-spacing:-.02em}h2{font-size:clamp(29px,3.7vw,46px);line-height:1.25;letter-spacing:-.02em;max-width:20em}h2 span{display:inline-block}h3{font-size:22px;line-height:1.4;letter-spacing:-.01em}
+p{margin:0;max-width:42em}code,pre{font-family:var(--mono);font-size:.92em}code{overflow-wrap:anywhere}pre{margin:0;overflow-x:auto;line-height:1.65}a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:8px}:focus-visible{outline:3px solid #2f86dd;outline-offset:2px}
+.wrap{max-width:1200px;margin:auto;padding:0 20px}.band{padding:104px 0}.lead{margin-top:18px;font-size:18px;color:var(--soft)}
+.btn{border:1px solid #d3d0ca;background:#fff;padding:6px 18px;font-weight:500}.btn:hover{background:var(--card)}.btn.main{background:var(--ink);border-color:var(--ink);color:#fff}.btn.main:hover{background:#45403a}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.win{background:#fff;border-radius:14px;box-shadow:0 0 0 6px #ffffff73,0 24px 60px -20px #1c2a1c66}
+.stage{position:relative;border-radius:12px;overflow:hidden;isolation:isolate}
+.stage::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#ffffff8c 1.1px,transparent 1.6px) 0 0/9px 9px;-webkit-mask:linear-gradient(200deg,transparent 30%,#000);mask:linear-gradient(200deg,transparent 30%,#000)}
+.sky{background:radial-gradient(50% 42% at 8% 92%,#e9b04d,transparent),radial-gradient(46% 60% at 96% 88%,#4f8f4a,transparent),radial-gradient(60% 46% at 50% 104%,#a9c76a,transparent),radial-gradient(40% 40% at 82% 22%,#d9f1fb,transparent),linear-gradient(#8bd6fb,#a9dff5 45%,#9cc4a0)}
+.dusk{background:radial-gradient(50% 60% at 92% 10%,#2f6f8f,transparent),radial-gradient(60% 60% at 6% 96%,#e08a3c,transparent),radial-gradient(50% 50% at 62% 100%,#b8453a,transparent),linear-gradient(120deg,#8fd3e6,#e7c27a)}
+.warm{background:radial-gradient(46% 70% at 30% 78%,#b9524a,transparent),radial-gradient(44% 70% at 78% 92%,#a8432c,transparent),radial-gradient(50% 50% at 46% 8%,#cf9a33,transparent),linear-gradient(110deg,#7dbfb0,#d99a5c 50%,#7dbfb0)}
+.stamp{display:inline-block;font:700 15px/1 "Noto Sans TC","PingFang TC",sans-serif;padding:8px 12px;border-radius:6px;background:var(--redbg);color:var(--red)}.stamp.good{background:var(--okbg)}
+.bad{color:var(--red)}.good{color:var(--ok)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}.hit{animation:pop .2s ease-out}
+@media(max-width:600px){.band{padding:68px 0}.lead{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body><p><a href="API1-BOLA.html">前往 OWASP API Security Top 10 互動教學</a></p></body>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line)}.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;font-size:15px}.top b{font-weight:500}.top a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid #d3d0ca;border-radius:8px;text-decoration:none;flex:none}.top a:hover{background:var(--card)}
+.hero{text-align:center;padding:72px 0 44px}.hero .lead{margin-inline:auto;max-width:36em}
+.how{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:24px;font-size:15px;color:var(--soft)}
+.chip{display:inline-block;font:700 13px/1 "Noto Sans TC","PingFang TC",sans-serif;padding:6px 9px;border-radius:6px;margin-inline-end:8px;background:#eae8e5;color:#57534c}.how .chip{margin:0}.chip.new{background:var(--okbg);color:var(--ok)}.chip.mix{background:#e1eefa;color:#1c5f9e}.chip.down{background:#fbeadb;color:#96480e}
+</style>
+<div class="top"><div class="wrap"><b>OWASP API Security Top 10</b><a href="https://bojack-tw.github.io/Research/">研究紀錄首頁</a></div></div>
+<header class="hero"><div class="wrap">
+<h1>API 的十大安全風險</h1>
+<p class="lead">十項風險各有一個互動單元，用生活比喻說明它怎麼發生、會造成什麼傷害、該怎麼防，並對照 OWASP ASVS 5.0。點任一張卡片開始。</p>
+<p class="how" style="max-width:none">和 2019 版相比<i class="chip same">持平</i><i class="chip new">新增</i><i class="chip mix">合併</i><i class="chip down">降名次</i></p>
+</div></header>
+
+<style>
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cards a{display:flex;flex-direction:column;height:100%;background:var(--card);border-radius:12px;padding:6px;text-decoration:none;transition:background .15s}.cards a:hover{background:#eceae7}
+.cards .stage{display:grid;place-items:center;height:148px;border-radius:8px}.pic{background:#fff;border-radius:12px;padding:13px;box-shadow:0 0 0 5px #ffffff73,0 16px 30px -14px #1c2a1c80;line-height:0;transition:transform .2s}.cards a:hover .pic{transform:translateY(-4px)}
+svg{width:62px;height:62px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}svg .h{fill:#f3b9b2;stroke:none}svg .x{stroke:var(--red)}
+.body{display:flex;flex-direction:column;flex:1;padding:18px 16px 14px}.no{font:700 14px/1.4 var(--mono);color:var(--soft)}.body strong{font:400 24px/1.35 var(--serif);letter-spacing:-.01em;margin-top:4px;text-wrap:balance}.body small{font-size:14px;line-height:1.45;color:var(--soft);margin-top:4px}.d{margin:14px 0 20px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid #dedbd6;font-size:14px;color:var(--soft)}.go{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:4px;flex:none}
+@media(min-width:901px){.cards li:first-child{grid-column:1/-1}.cards li:first-child a{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.cards li:first-child .stage{height:auto;min-height:270px}.cards li:first-child svg{width:112px;height:112px}.cards li:first-child .pic{padding:24px;border-radius:16px}.cards li:first-child .body{padding:28px 26px 18px 30px}.cards li:first-child strong{font-size:36px}.cards li:first-child .d{font-size:17px}}
+@media(max-width:900px){.cards{grid-template-columns:1fr 1fr}}@media(max-width:620px){.cards{grid-template-columns:minmax(0,1fr)}.hero{padding:48px 0 32px}}
+</style>
+<main>
+<div class="wrap"><ol class="cards" aria-label="十個單元">
+<li><a href="API1-BOLA.html">
+<span class="stage sky"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="40" rx="3"/><path d="M8 32h48M32 12v40"/><circle cx="20" cy="22" r="2.5"/><circle cx="44" cy="22" r="2.5"/><circle cx="20" cy="42" r="2.5"/><path class="h" d="M32 32h24v20H32z"/><circle cx="44" cy="42" r="2.5"/></svg></span></span>
+<span class="body"><span class="no">API1</span><strong>物件層級授權失效</strong><small lang="en">Broken Object Level Authorization</small><span class="d">櫃檯只看了證件，就打開別人的保管箱。換個帳號，就看到別人的交易。</span>
+<span class="meta"><span><i class="chip same">持平</i>2019 API1</span><span class="go">開始學習</span></span></span>
+</a></li>
+<li><a href="API2-Broken-Authentication.html">
+<span class="stage dusk"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 18h52v9a5 5 0 0 0 0 10v9H6v-9a5 5 0 0 0 0-10z"/><path d="M37 18v28" stroke-dasharray="3 3"/><path d="M14 27h16M14 34h11"/><path class="x" d="M43 27l6 10M49 27l-6 10"/></svg></span></span>
+<span class="body"><span class="no">API2</span><strong>身分驗證失效</strong><small lang="en">Broken Authentication</small><span class="d">登機證是假的，登機門卻放行了。系統沒有好好確認來的人是誰。</span>
+<span class="meta"><span><i class="chip same">持平</i>2019 API2</span><span class="go">開始學習</span></span></span>
+</a></li>
+<li><a href="API3-BOPLA.html">
+<span class="stage warm"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="6" width="36" height="52" rx="3"/><path d="M21 17h22M21 25h22"/><rect class="h" x="20" y="33" width="24" height="17" rx="2"/><path d="M25 42l4 4 9-9"/></svg></span></span>
+<span class="body"><span class="no">API3</span><strong>物件屬性層級授權失效</strong><small lang="en">Broken Object Property Level Authorization</small><span class="d">銀行專用的欄位，客戶也能填。資料是你的，不代表每個欄位都能碰。</span>
+<span class="meta"><span><i class="chip mix">合併</i>2019 API3＋API6</span><span class="go">開始學習</span></span></span>
+</a></li>
+<li><a href="API4-Resource-Consumption.html">
+<span class="stage sky"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 46h48M12 46a20 20 0 0 1 40 0"/><circle cx="32" cy="22" r="3"/><path class="h" d="M12 46a20 20 0 0 1 40 0z"/><path d="M14 53h36"/></svg></span></span>
+<span class="body"><span class="no">API4</span><strong>未受限制的資源消耗</strong><small lang="en">Unrestricted Resource Consumption</small><span class="d">一張桌子，把整間餐廳的菜拿光。沒有上限，服務和帳單都會爆掉。</span>
+<span class="meta"><span><i class="chip same">持平</i>2019 API4</span><span class="go">開始學習</span></span></span>
+</a></li>
+<li><a href="API5-BFLA.html">
+<span class="stage dusk"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 56V8h26v48M8 56h48"/><circle cx="34" cy="33" r="2"/><rect class="h" x="44" y="24" width="14" height="20" rx="2"/><path d="M47 30h8"/></svg></span></span>
+<span class="body"><span class="no">API5</span><strong>功能層級授權失效</strong><small lang="en">Broken Function Level Authorization</small><span class="d">拿房客的卡，刷開了員工專用的門。一般使用者用得到管理功能。</span>
+<span class="meta"><span><i class="chip same">持平</i>2019 API5</span><span class="go">開始學習</span></span></span>
+</a></li>
+<li><a href="API6-Sensitive-Business-Flows.html">
+<span class="stage warm"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="12" width="46" height="44" rx="3"/><path d="M9 23h46M20 7v9M44 7v9"/><g class="h"><rect x="15" y="29" width="9" height="8"/><rect x="28" y="29" width="9" height="8"/><rect x="41" y="29" width="9" height="8"/><rect x="15" y="42" width="9" height="8"/><rect x="28" y="42" width="9" height="8"/></g><rect x="41" y="42" width="9" height="8"/></svg></span></span>
+<span class="body"><span class="no">API6</span><strong>未受限制存取敏感業務流程</strong><small lang="en">Unrestricted Access to Sensitive Business Flows</small><span class="d">每張訂位都合規定，餐廳卻被一個人訂滿。錯在沒人管整體用量。</span>
+<span class="meta"><span><i class="chip new">新增</i>2023 新項目</span><span class="go">開始學習</span></span></span>
+</a></li>
+<li><a href="API7-SSRF.html">
+<span class="stage sky"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="24" width="16" height="16" rx="2"/><rect class="h" x="42" y="8" width="17" height="48" rx="2"/><path d="M47 18h7M47 28h7M47 38h7M21 32h17M32 26l6 6-6 6"/></svg></span></span>
+<span class="body"><span class="no">API7</span><strong>伺服器端請求偽造</strong><small lang="en">Server Side Request Forgery</small><span class="d">請助理代領文件，他卻走進了機房。伺服器替外人連進內部。</span>
+<span class="meta"><span><i class="chip new">新增</i>2023 新項目</span><span class="go">開始學習</span></span></span>
+</a></li>
+<li><a href="API8-Security-Misconfiguration.html">
+<span class="stage dusk"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 56V8h40v48M6 56h52"/><circle cx="42" cy="32" r="4"/><path class="h" d="M42 36l-3 14h6z"/><path d="M42 36v16M42 47h5"/></svg></span></span>
+<span class="body"><span class="no">API8</span><strong>安全組態錯誤</strong><small lang="en">Security Misconfiguration</small><span class="d">房子蓋得很牢，鑰匙卻插在門上。開發時方便的設定，上線後忘了收。</span>
+<span class="meta"><span><i class="chip down">降 1 名</i>2019 API7</span><span class="go">開始學習</span></span></span>
+</a></li>
+<li><a href="API9-Improper-Inventory.html">
+<span class="stage warm"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 56h54M9 56V14h20v42"/><path d="M24 24h0M24 34h0M24 44h0" stroke-width="5"/><path class="h" d="M39 56V20h16v36z"/><path d="M39 56V20h16v36M39 20l9 6v30"/></svg></span></span>
+<span class="body"><span class="no">API9</span><strong>不當的資產清冊管理</strong><small lang="en">Improper Inventory Management</small><span class="d">新大門裝了三道鎖，舊門卻沒拆。攻擊者專找你忘記的那一支。</span>
+<span class="meta"><span><i class="chip same">持平</i>2019 API9</span><span class="go">開始學習</span></span></span>
+</a></li>
+<li><a href="API10-Unsafe-Consumption.html">
+<span class="stage sky"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20l24-11 24 11v25L32 56 8 45z"/><path d="M8 20l24 11 24-11M32 31v25"/><path class="h" d="M14 32l11 5v9l-11-5z"/></svg></span></span>
+<span class="body"><span class="no">API10</span><strong>不安全使用 API</strong><small lang="en">Unsafe Consumption of APIs</small><span class="d">老供應商送來的貨，沒拆箱就上架。對夥伴的回應照單全收。</span>
+<span class="meta"><span><i class="chip new">新增</i>2023 新項目</span><span class="go">開始學習</span></span></span>
+</a></li>
+</ol></div>
+
+<style>
+#rate table{width:100%;border-collapse:collapse}#rate thead th{text-align:start;font-weight:500;font-size:15px;color:var(--soft);padding:12px 14px 12px 0}#rate tbody th{text-align:start;font-weight:500;padding:0 14px 0 0}#rate tbody tr{border-top:1px solid var(--line)}#rate tbody tr:hover{background:var(--card)}#rate td{padding:13px 14px 13px 0;font-size:15px;white-space:nowrap;color:var(--soft)}
+#rate tbody a{display:flex;gap:14px;align-items:center;min-height:50px;text-decoration:none}#rate tbody a:hover{text-decoration:underline}#rate tbody b{font:700 14px var(--mono);color:var(--soft);width:3.6em;flex:none}
+#rate thead span,#rate td span{display:inline-block}#rate td i{display:inline-block;width:42px;height:6px;border-radius:3px;margin-inline-end:10px;vertical-align:2px;background:linear-gradient(90deg,#d9762f 66%,#dedbd6 0)}#rate td.l3{color:var(--ink);font-weight:500}#rate td.l3 i{background:#b3401f}
+.board{border:1px solid var(--line);border-radius:12px;padding:4px 24px;margin-top:32px}
+@media(max-width:760px){.board{padding:4px 14px}#rate td{font-size:13px;padding-inline-end:6px;white-space:normal;line-height:1.35}#rate td i{display:block;width:30px;margin:0 0 6px}#rate thead th{font-size:13px;padding-inline-end:6px}#rate tbody a{flex-direction:column;align-items:start;gap:0;padding:10px 0;font-size:14px;line-height:1.4}}
+footer{border-top:1px solid var(--line);padding:36px 0 56px;font-size:15px;color:var(--soft)}footer p+p{margin-top:6px}
+</style>
+<section class="band" id="rate"><div class="wrap">
+<h2><span>一眼看風險評等，</span><span>決定從哪裡開始</span></h2>
+<p class="lead">評等來自 OWASP API Security Top 10 2023。深色代表該項最高等級，安全組態錯誤是唯一四項全滿的。</p>
+<div class="board"><table><thead><tr><th scope="col">風險</th><th scope="col"><span>利用</span><span>難度</span></th><th scope="col"><span>普遍</span><span>程度</span></th><th scope="col"><span>偵測</span><span>難度</span></th><th scope="col"><span>技術</span><span>影響</span></th></tr></thead><tbody>
+<tr><th scope="row"><a href="API1-BOLA.html"><b>API1</b>物件層級授權失效</a></th><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l3"><i aria-hidden="true"></i><span>非常</span><span>普遍</span></td><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l2"><i aria-hidden="true"></i>中等</td></tr>
+<tr><th scope="row"><a href="API2-Broken-Authentication.html"><b>API2</b>身分驗證失效</a></th><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l2"><i aria-hidden="true"></i>常見</td><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l3"><i aria-hidden="true"></i>嚴重</td></tr>
+<tr><th scope="row"><a href="API3-BOPLA.html"><b>API3</b>物件屬性層級授權失效</a></th><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l2"><i aria-hidden="true"></i>常見</td><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l2"><i aria-hidden="true"></i>中等</td></tr>
+<tr><th scope="row"><a href="API4-Resource-Consumption.html"><b>API4</b>未受限制的資源消耗</a></th><td class="l2"><i aria-hidden="true"></i>普通</td><td class="l3"><i aria-hidden="true"></i><span>非常</span><span>普遍</span></td><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l3"><i aria-hidden="true"></i>嚴重</td></tr>
+<tr><th scope="row"><a href="API5-BFLA.html"><b>API5</b>功能層級授權失效</a></th><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l2"><i aria-hidden="true"></i>常見</td><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l3"><i aria-hidden="true"></i>嚴重</td></tr>
+<tr><th scope="row"><a href="API6-Sensitive-Business-Flows.html"><b>API6</b>未受限制存取敏感業務流程</a></th><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l3"><i aria-hidden="true"></i><span>非常</span><span>普遍</span></td><td class="l2"><i aria-hidden="true"></i>普通</td><td class="l2"><i aria-hidden="true"></i>中等</td></tr>
+<tr><th scope="row"><a href="API7-SSRF.html"><b>API7</b>伺服器端請求偽造</a></th><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l2"><i aria-hidden="true"></i>常見</td><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l2"><i aria-hidden="true"></i>中等</td></tr>
+<tr><th scope="row"><a href="API8-Security-Misconfiguration.html"><b>API8</b>安全組態錯誤</a></th><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l3"><i aria-hidden="true"></i><span>非常</span><span>普遍</span></td><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l3"><i aria-hidden="true"></i>嚴重</td></tr>
+<tr><th scope="row"><a href="API9-Improper-Inventory.html"><b>API9</b>不當的資產清冊管理</a></th><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l3"><i aria-hidden="true"></i><span>非常</span><span>普遍</span></td><td class="l2"><i aria-hidden="true"></i>普通</td><td class="l2"><i aria-hidden="true"></i>中等</td></tr>
+<tr><th scope="row"><a href="API10-Unsafe-Consumption.html"><b>API10</b>不安全使用 API</a></th><td class="l3"><i aria-hidden="true"></i>容易</td><td class="l2"><i aria-hidden="true"></i>常見</td><td class="l2"><i aria-hidden="true"></i>普通</td><td class="l3"><i aria-hidden="true"></i>嚴重</td></tr>
+</tbody></table></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<p>內容依據 <a href="https://api-security.owasp.org/editions/2023/en/0x11-t10/">OWASP API Security Top 10 2023</a> 與 <a href="https://github.com/OWASP/ASVS/tree/v5.0.0/5.0">OWASP ASVS 5.0.0</a> 整理。</p>
+<p>與 2019 版的對照：合併與部分新增項目依 <a href="https://api-security.owasp.org/editions/2023/en/0x04-release-notes/">OWASP 官方說明</a>，其餘依兩版項目名稱比對。</p>
+</div></footer>
+</body>
 </html>
