@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API9 不當的資產清冊管理互動教學</title>
+<meta name="description" content="以舊門忘了拆比喻說明 OWASP API9:2023 Improper Inventory Management 的互動教學頁，繁體中文。讀者可以打開不同盤點來源找出影子與殭屍 API、替每支 API 決定去留、判斷做法夠不夠，並對照 OWASP ASVS 5.0 與上線檢核清單。白底、細襯線大標，操作視窗浮在天空色柔焦漸層上。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fff;--ink:#29251e;--soft:#625e57;--line:#e5e5e5;--card:#f7f6f6;--night:#28241e;--night2:#38342d;--red:#b3261e;--redbg:#fbe7e4;--ok:#1d6b43;--okbg:#e4f2ea;
+--serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--mono:ui-monospace,Menlo,Consolas,"Noto Sans TC",monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{color-scheme:light;margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;text-wrap:balance}h1{font-size:clamp(34px,4.6vw,56px);line-height:1.2;letter-spacing:-.02em}h2{font-size:clamp(29px,3.7vw,46px);line-height:1.25;letter-spacing:-.02em;max-width:20em}h2 span{display:inline-block}h3{font-size:22px;line-height:1.4;letter-spacing:-.01em}
+p{margin:0;max-width:42em}code,pre{font-family:var(--mono);font-size:.92em}code{overflow-wrap:anywhere}pre{margin:0;overflow-x:auto;line-height:1.65}a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:8px}:focus-visible{outline:3px solid #2f86dd;outline-offset:2px}
+.wrap{max-width:1200px;margin:auto;padding:0 20px}.band{padding:104px 0}.lead{margin-top:18px;font-size:18px;color:var(--soft)}
+.btn{border:1px solid #d3d0ca;background:#fff;padding:6px 18px;font-weight:500}.btn:hover{background:var(--card)}.btn.main{background:var(--ink);border-color:var(--ink);color:#fff}.btn.main:hover{background:#45403a}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.win{background:#fff;border-radius:14px;box-shadow:0 0 0 6px #ffffff73,0 24px 60px -20px #1c2a1c66}
+.stage{position:relative;border-radius:12px;overflow:hidden;isolation:isolate}
+.stage::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#ffffff8c 1.1px,transparent 1.6px) 0 0/9px 9px;-webkit-mask:linear-gradient(200deg,transparent 30%,#000);mask:linear-gradient(200deg,transparent 30%,#000)}
+.sky{background:radial-gradient(50% 42% at 8% 92%,#e9b04d,transparent),radial-gradient(46% 60% at 96% 88%,#4f8f4a,transparent),radial-gradient(60% 46% at 50% 104%,#a9c76a,transparent),radial-gradient(40% 40% at 82% 22%,#d9f1fb,transparent),linear-gradient(#8bd6fb,#a9dff5 45%,#9cc4a0)}
+.dusk{background:radial-gradient(50% 60% at 92% 10%,#2f6f8f,transparent),radial-gradient(60% 60% at 6% 96%,#e08a3c,transparent),radial-gradient(50% 50% at 62% 100%,#b8453a,transparent),linear-gradient(120deg,#8fd3e6,#e7c27a)}
+.warm{background:radial-gradient(46% 70% at 30% 78%,#b9524a,transparent),radial-gradient(44% 70% at 78% 92%,#a8432c,transparent),radial-gradient(50% 50% at 46% 8%,#cf9a33,transparent),linear-gradient(110deg,#7dbfb0,#d99a5c 50%,#7dbfb0)}
+.stamp{display:inline-block;font:700 15px/1 "Noto Sans TC","PingFang TC",sans-serif;padding:8px 12px;border-radius:6px;background:var(--redbg);color:var(--red)}.stamp.good{background:var(--okbg)}
+.bad{color:var(--red)}.good{color:var(--ok)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}.hit{animation:pop .2s ease-out}
+@media(max-width:600px){.band{padding:68px 0}.lead{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{border-bottom:1px solid var(--line)}nav ol{list-style:none;margin:0;padding:10px 0;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:0 14px;font-size:14px}
+nav a,nav span{display:block;padding:5px 10px;margin-inline-start:-10px;color:#77736c;white-space:nowrap;border-radius:7px}nav a{color:var(--ink);text-decoration:none}nav a:hover{background:var(--card)}nav a[aria-current]{background:var(--ink);color:#fff;font-weight:500}
+@media(max-width:1100px){nav ol{display:flex;justify-content:start;gap:12px;overflow-x:auto;scrollbar-width:none;padding-inline-start:10px}nav li{flex:none}nav a,nav span{padding:10px}}
+</style>
+<nav aria-label="API 安全十大風險"><div class="wrap"><ol>
+<li><a href="API1-BOLA.html">API1 物件層級授權失效</a></li>
+<li><a href="API2-Broken-Authentication.html">API2 身分驗證失效</a></li>
+<li><a href="API3-BOPLA.html">API3 物件屬性層級授權失效</a></li>
+<li><a href="API4-Resource-Consumption.html">API4 未受限制的資源消耗</a></li>
+<li><a href="API5-BFLA.html">API5 功能層級授權失效</a></li>
+<li><a href="API6-Sensitive-Business-Flows.html">API6 未受限制存取敏感業務流程</a></li>
+<li><a href="API7-SSRF.html">API7 伺服器端請求偽造</a></li>
+<li><a href="API8-Security-Misconfiguration.html">API8 安全組態錯誤</a></li>
+<li><a href="#try" aria-current="page">API9 不當的資產清冊管理</a></li>
+<li><a href="API10-Unsafe-Consumption.html">API10 不安全使用 API</a></li>
+</ol></div></nav>
+
+<style>
+#try{padding:64px 0 0;text-align:center}#try .lead{margin-inline:auto;max-width:37em}
+#try .stage{margin-top:44px;padding:36px clamp(10px,4vw,56px) 44px;text-align:start}
+.lab{display:grid;grid-template:"f v" auto "r v" 1fr/minmax(0,5fr) minmax(0,7fr)}
+.slip{grid-area:f;padding:22px 24px;position:relative}.slip h2{font-size:22px}.slip dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 16px;font-size:15px}.slip dt{color:var(--soft)}.slip dd{margin:0}
+.url{margin:14px 0;padding:10px 14px;border-radius:8px;background:var(--card);font-family:var(--mono);font-size:14px;line-height:2.6}
+.url input{width:6.6em;font:700 17px var(--mono);height:44px;padding:0 9px;border:1px solid #b9b5ad;border-radius:7px;background:#fff;color:var(--ink)}
+#stamp{position:absolute;right:22px;top:22px}
+.side{grid-area:v;border-inline-start:1px solid var(--line);padding:22px 24px}
+.mode{display:flex;gap:4px;background:#f1f0ef;padding:4px;border-radius:10px;margin-bottom:14px}.mode button{flex:1;border:0;background:none;padding:6px 8px;font-weight:500;font-size:15px;color:var(--soft)}.mode button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0000002b}
+.vault{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.box{position:relative;aspect-ratio:6/5;border:1px solid var(--line);padding:0;background:var(--okbg);color:var(--ok);perspective:500px;overflow:hidden;text-align:center}
+.in{position:absolute;inset:0;display:grid;place-content:center;line-height:1.4;font-size:14px}.in b{font-size:clamp(13px,1.5vw,18px)}.leak .in{background:var(--redbg);color:var(--red)}.leak{border-color:#e9b3ad}
+.door{position:absolute;inset:0;background:linear-gradient(#fbfbfa,#efeeec);color:var(--ink);transform-origin:left;transition:transform .35s;display:grid;place-content:center;justify-items:center;gap:8px}.box:hover .door{background:#fff}
+.open .door{transform:rotateY(-104deg)}.plate{font:700 clamp(13px,1.4vw,16px)/1 var(--mono)}
+.key{width:10px;height:10px;border-radius:50%;background:#8f8a81;position:relative}.key::after{content:"";position:absolute;left:3.5px;top:7px;width:3px;height:10px;background:#8f8a81}
+.no .door{background:#e9e7e4;color:var(--soft)}.no .key,.mine .key{display:none}.tag{font-size:14px;font-weight:500;line-height:1}.mine .tag{color:#1c65ad}
+.say{margin-top:16px;min-height:3.4em;font-weight:500}.resp{grid-area:r;margin:0 24px 24px;border-radius:8px;background:var(--night);color:#f3f1ed;padding:14px 16px;min-height:182px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fine{font-size:14px;color:var(--soft);margin:14px auto 0}
+@media(max-width:900px){#try{padding-top:44px}.lab{grid-template:"f" "v" "r"/minmax(0,1fr)}.side{border:0;border-top:1px solid var(--line);padding:18px 16px}.slip{padding:20px 16px}.resp{margin:0 16px 16px}#try .stage{padding-block:16px 20px}}
+@media(max-width:480px){.mode button{font-size:14px;padding:6px 2px}.vault{gap:5px}.door{gap:6px}.in{font-size:13px}}
+</style>
+<style>
+.panel{grid-area:f;padding:24px}.panel h2,.side h3{font-size:22px;margin-bottom:10px}.panel h2{line-height:1.4}.small{font-size:14px;color:var(--soft)}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chk button{display:flex;gap:12px;align-items:center;text-align:start;border:1px solid var(--line);background:#fff;padding:9px 12px;line-height:1.4}.chk button:hover{background:var(--card)}
+.chk i{flex:none;width:36px;height:20px;border-radius:10px;background:#c9c5bd;position:relative;transition:background .15s}.chk i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}.chk [aria-pressed=true] i{background:var(--ok)}.chk [aria-pressed=true] i::after{transform:translateX(16px)}
+.chk b{display:block;font-weight:500}.chk small{font-size:13px;color:var(--soft)}
+.tally{margin:18px 0 10px;font-weight:700}.say{min-height:5em}
+.tix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tix button{border:1px solid var(--line);background:#fff;padding:10px 6px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}.tix b{display:block}.in1{background:var(--redbg)!important;border-color:#e9b3ad!important}.ok1{background:var(--okbg)!important;border-color:#a9d3bb!important}.no1{background:#f1f0ef!important;color:var(--soft)}.tix [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.more{padding-top:0!important}.simu{border:1px solid var(--line);border-radius:12px;margin-top:32px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.ctl{padding:24px}.ctl .col{margin:10px 0 24px}.ctl .col:last-child{margin-bottom:0}.out{padding:24px;border-inline-start:1px solid var(--line);background:var(--card);border-radius:0 12px 12px 0}
+.col{display:grid;gap:6px}.col button{border:1px solid #d3d0ca;background:#fff;padding:7px 14px;text-align:start;font-size:15px;line-height:1.5}.col button:hover{background:var(--card)}.col button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:7px;margin:16px 0}.dots i{aspect-ratio:1;border-radius:50%;background:#8f8a81}.dots .stop{background:none;box-shadow:inset 0 0 0 1.5px #c4bfb6}.dots .hit1{background:var(--red)}.dots .me{background:#2f86dd}.dots .okd{background:#5aa37c}
+.key2{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft)}.key2 span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:7px;background:#8f8a81}.key2 .k2::before{background:none;box-shadow:inset 0 0 0 1.5px #a9a49b}.key2 .k3::before{background:var(--red)}.key2 .k4::before{background:#2f86dd}.key2 .k5::before{background:#5aa37c}
+.big{font:400 30px/1.35 var(--serif)}.txt{margin-top:14px;min-height:5em}
+label.rng{display:block;margin-bottom:20px;font-weight:500}label.rng output{float:inline-end;font:700 16px var(--mono)}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+.quiz{border:1px solid var(--line);border-radius:12px;padding:0 24px;margin-top:14px}.q{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:12px 32px;padding:18px 0;border-top:1px solid var(--line);align-items:center}.q:first-child{border:0}.q .row{gap:8px}.q button{border:1px solid #d3d0ca;background:#fff;padding:5px 14px;font-size:15px}.q button:hover{background:var(--card)}.q button.y{background:var(--okbg);border-color:#a9d3bb;color:var(--ok);font-weight:700}.q button.n{background:var(--redbg);border-color:#e9b3ad;color:var(--red);text-decoration:line-through}.q p+p,.q .row+p{margin-top:8px;font-size:15px}.score{margin-top:24px;font-weight:700}
+.case+.case{margin-top:72px;padding-top:56px;border-top:1px solid var(--line)}.case h3{font-size:26px;margin-bottom:14px}.case h3 span{display:inline-block}
+@media(max-width:900px){.panel{padding:20px 16px}}
+@media(max-width:800px){.simu{grid-template-columns:minmax(0,1fr)}.ctl,.out{padding:18px 16px}.out{border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px}.dots{gap:5px}.q{grid-template-columns:minmax(0,1fr)}.quiz{padding:0 16px}}
+@media(max-width:480px){.chk{gap:6px}.chk button{padding:8px;gap:8px}.tix{gap:6px}}
+@media(max-width:600px){.stack td{overflow-wrap:anywhere}}
+.apis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.apis button{border:1px solid var(--line);background:#fff;padding:10px 8px;min-height:74px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}.apis button[disabled]{cursor:default;background:repeating-linear-gradient(135deg,#efeeec 0 6px,#f8f7f6 6px 12px);color:#77736c;font:400 24px var(--serif)}.apis b{display:block;font-size:13px}.apis [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+@media(max-width:480px){.apis{grid-template-columns:1fr 1fr}}
+</style>
+<header id="try"><div class="wrap">
+<h1>新大門裝了三道鎖，<br>後面的舊門卻沒拆</h1>
+<p class="lead">這就是不當的資產清冊管理：你保護了知道的 API，攻擊者去找你不知道的。下面這家銀行其實有 12 支 API 對外開放，但清冊上只有 4 支。打開不同的盤點來源，把其他的找出來。</p>
+<div class="stage sky"><div class="win lab">
+<div class="panel"><h2>盤點來源</h2><div class="chk" id="srcs" role="group" aria-label="盤點來源" style="grid-template-columns:minmax(0,1fr)"></div></div>
+<div class="side"><h3>對外開放的 12 支 API</h3><p class="tally" id="tally" aria-live="polite" style="margin-top:0"></p><div class="apis" id="apis"></div><p class="say" id="say" aria-live="polite"></p></div>
+<pre class="resp" id="resp"></pre>
+</div></div>
+<p class="fine">模擬環境，網域與端點都是虛構的，不會送出任何真實請求。</p>
+</div></header>
+
+<style>
+#harm{padding:72px 0 0}#harm .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#harm .wrap>div{background:var(--card);border-radius:10px;padding:22px 22px 26px}#harm p{font-size:15px;color:var(--soft);margin-top:10px}
+@media(max-width:900px){#harm .wrap{grid-template-columns:1fr 1fr}}@media(max-width:480px){#harm .wrap{grid-template-columns:1fr}}
+</style>
+<section id="harm" aria-label="可能影響"><div class="wrap">
+<div><h3>繞過新的防護</h3><p>新版要 MFA，舊版只要帳號密碼。</p></div>
+<div><h3>拿到更多欄位</h3><p>新版拿掉的身分證字號，舊版還在回傳。</p></div>
+<div><h3>測試環境外洩真資料</h3><p>測試站用了正式資料，卻沒有正式等級的保護。</p></div>
+<div><h3>出事時沒人負責</h3><p>找不到負責人，關也不敢關，只能繼續開著。</p></div>
+</div></section>
+
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 20px}.pick button{border:1px solid #d3d0ca;background:#fff;padding:6px 14px;text-align:start;font-size:15px}.pick button:hover{background:var(--card)}.pick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.9fr);gap:12px}
+.gate{padding:22px;background:var(--card);border-radius:10px;display:flex;flex-direction:column}.gate p{font-size:15px;margin-top:8px;color:var(--soft)}.gate strong{order:-1;align-self:start;margin-bottom:26px;font-size:14px;line-height:1;padding:7px 10px;border-radius:6px;background:#eae8e5;color:var(--soft)}
+.gate.pass strong{background:var(--okbg);color:var(--ok)}.gate.stop{background:var(--redbg)}.gate.stop strong{background:var(--red);color:#fff}.gate.stop p{color:var(--ink)}.gate.skip h3{color:#77736c}
+.end{padding:22px;background:var(--night);color:#fff;border-radius:10px}.end b{display:block;font:400 52px/1.3 var(--serif)}
+.why{margin-top:22px;font-size:18px}
+@media(max-width:900px){.gates{grid-template-columns:minmax(0,1fr)}.gate strong{margin-bottom:12px}}
+</style>
+<section class="band" id="decide"><div class="wrap">
+<h2><span>找到之後，</span><span>要決定留、限期、還是關</span></h2>
+<p class="lead">盤點不是列完清單就結束。每一支都要有去處和期限。你來判斷這六支該怎麼處理。</p>
+<p class="score" id="score" aria-live="polite">答對 0 / 6</p><div class="quiz" id="quiz"></div>
+</div></section>
+
+<style>
+#fix{background:var(--night);color:#fff}#fix .lead,#fix .best>p,.keys p{color:#c9c5bd}.fix{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:12px;margin-top:40px}
+.opts{display:grid;gap:8px}.opts button{border:0;background:#302c25;color:#c9c5bd;padding:12px 18px;text-align:start;display:flex;justify-content:space-between;align-items:center;gap:10px;font:400 19px/1.4 var(--serif)}.opts button:hover{background:var(--night2)}.opts button[aria-pressed=true]{background:#48433b;color:#fff}
+.opts i{flex:none;font:700 14px/1 "Noto Sans TC","PingFang TC",sans-serif}.opts .bad{color:#ffb0a7}.opts .good{color:#95dbb3}
+.fix .stage{display:grid;align-items:center;padding:36px clamp(12px,4vw,48px);min-height:430px}.sheet{padding:24px;color:var(--ink)}
+.code{background:#1b1813;color:#f3f1ed;border-radius:8px;padding:16px 18px;margin-top:14px;font-size:14px}.sheet .code{background:var(--card);color:var(--ink)}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}.ask button{border:1px solid #d3d0ca;background:#fff;padding:6px 20px;font-weight:500}.ask button:hover{background:var(--card)}.ans{display:flex;gap:18px;align-items:start;margin-top:18px}.ans .stamp{flex:none}
+.best{margin-top:80px}.best .pick{margin:20px 0 0}.best .pick button{background:none;border-color:#6b655b}.best .pick button:hover{background:var(--night2)}.best .pick button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px}.keys p{font-size:15px;margin-top:6px}
+@media(max-width:900px){.fix,.keys{grid-template-columns:minmax(0,1fr)}.fix .stage{padding-block:16px;min-height:0}.sheet{padding:18px}.ans{flex-direction:column}}
+</style>
+<section class="band" id="fix"><div class="wrap">
+<h2><span>同事提了五種做法，</span><span>哪一種真的夠？</span></h2>
+<p class="lead">先選一個提案，判斷夠不夠，再看答案。</p>
+<div class="fix"><div class="opts" id="opts" role="group" aria-label="做法提案"></div><div class="stage dusk"><div class="win sheet" id="sheet" aria-live="polite"></div></div></div>
+<div class="best"><h3>可以照著寫的版本</h3><p>讓機器每天比對「登記的」和「實際存在的」，人只處理差異。</p>
+<div class="pick" id="lang" role="group" aria-label="範例"></div><pre class="code" id="codeb"></pre>
+<div class="keys"><div><h3>沒登記就不能上線</h3><p>部署流程自動檢查清冊，沒有資料就停。</p></div><div><h3>舊版要有新版的防護</h3><p>還沒下架以前，安全修補要一起補。</p></div><div><h3>資料給了誰也要盤</h3><p>第三方拿走什麼資料、誰核准的，一併登記。</p></div></div></div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse}th{white-space:nowrap;text-align:start;font-weight:500;color:var(--soft);font-size:15px;padding:12px 16px 12px 0}td{border-top:1px solid var(--line);padding:14px 16px 14px 0;vertical-align:top}td b{white-space:nowrap}
+.sheetlike{border:1px solid var(--line);border-radius:12px;padding:4px 24px;margin-top:20px;background:#fff}#sum{margin-top:20px;font-size:18px;min-height:3.4em}
+@media(max-width:600px){.sheetlike{padding:4px 16px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-top:1px solid var(--line)}.stack tr:first-child{border:0}.stack td{display:flow-root;border:0;padding:3px 0 3px 7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft)}}
+</style>
+<section class="band" id="test"><div class="wrap">
+<h2><span>假裝自己是外人，</span><span>把銀行的門都找一遍</span></h2>
+<p class="lead">從公開資訊開始：網域、憑證紀錄、舊版 App、前端程式。找到的每一支都和清冊比對。</p>
+<div class="row" style="margin-top:24px"><button class="btn main" id="run">執行測試</button><button class="btn" id="rerun" hidden>修補後重測</button></div>
+<div class="sheetlike"><table class="stack"><thead><tr><th>測試</th><th>做法</th><th>預期</th><th>實際</th><th>判定</th></tr></thead><tbody id="tests"></tbody></table></div>
+<p id="sum" aria-live="polite">這是一個虛構系統，剛做完一次人工盤點。按下執行，看看還有沒有漏。</p>
+</div></section>
+
+<style>
+#standard{background:var(--card)}.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:40px 0 64px}.rate>div{color:var(--soft)}.rate b{display:block;color:var(--ink);font:400 34px/1.35 var(--serif)}.bar{height:6px;border-radius:3px;background:#dedbd6;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:#d9762f}
+#standard .pick{margin:16px 0 0}.core td:first-child b{background:var(--redbg);color:var(--red);padding:4px 8px;border-radius:6px;margin-inline-start:-8px}.note{margin-top:20px;max-width:none;color:var(--soft)}.note b{color:var(--ink)}
+@media(max-width:800px){.rate{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band" id="standard"><div class="wrap">
+<h2><span>ASVS 沒有專章講 API 清冊，</span><span>要從相關條文湊起來</span></h2>
+<div class="rate"><div>利用難度<b>容易</b><div class="bar"><i style="width:100%"></i></div></div><div>普遍程度<b>非常普遍</b><div class="bar"><i style="width:100%"></i></div></div><div>偵測難度<b>普通</b><div class="bar"><i style="width:66%"></i></div></div><div>技術影響<b>中等</b><div class="bar"><i style="width:66%"></i></div></div></div>
+<h3>OWASP ASVS 5.0 對應要求</h3>
+<div class="pick" id="lv" role="group" aria-label="ASVS 等級"></div>
+<div class="sheetlike"><table class="stack"><thead><tr><th>編號</th><th>等級</th><th>白話說明</th><th>驗收時可以問</th></tr></thead><tbody id="asvs"></tbody></table></div>
+<p class="note"><b>這頁的對照比較間接。</b>ASVS 5.0 沒有一條直接要求「建立 API 清冊」，清冊做法以 OWASP API9 為主，上表是最相關的要求。<br><b>這裡的 L1 至 L3 是 ASVS 的驗證等級，</b>愈高要求愈多，且會包含前一級。它和 API 本身的安全分級是兩回事。</p>
+</div></section>
+
+<style>
+.case{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:48px;margin-top:36px;align-items:start}.case p{font-size:17px}.case p+p{margin-top:16px}.case dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 20px;background:var(--card);border-radius:10px;padding:24px;font-size:15px}.case dt{color:var(--soft)}.case dd{margin:0;font-weight:500}
+@media(max-width:800px){.case{grid-template-columns:minmax(0,1fr);gap:28px}}
+</style>
+<section class="band" id="case"><div class="wrap">
+<h2><span>主網站修好了，</span><span>休眠的那支 API 沒人記得</span></h2>
+<div class="case"><div><p>2022 年，澳洲電信商 Optus 外洩約 950 萬名現任與過去客戶的個資。主管機關 ACMA 在法院文件中主張，破口是一支長期沒在使用、卻還連著網際網路的 API。</p>
+<p>依照 ACMA 的說法，2018 年一次程式修改讓存取控制失效。2021 年公司發現同樣的錯誤，修好了主網站，卻沒發現那支休眠的 API 也有一樣的問題。</p>
+<p><b>帶回來看自己的系統：</b>每次修補一個漏洞，都要問「還有哪裡用了同一段程式」。答得出來，靠的就是清冊。</p>
+</div>
+<dl><dt>事件時間</dt><dd>2022 年 9 月 17 日至 20 日</dd><dt>影響範圍</dt><dd>約 950 萬名現任與過去客戶</dd><dt>錯誤發生</dt><dd>2018 年 9 月</dd><dt>主網站修復</dt><dd>2021 年 8 月</dd><dt>API 狀態</dt><dd>長期休眠，事件後才下架</dd><dt>資料來源</dt><dd>ACMA 提交澳洲聯邦法院的主張</dd></dl></div>
+</div></section>
+
+<style>
+#check{padding-top:0}#check .stage{padding:64px clamp(12px,5vw,72px)}#check h2{color:#fff;text-align:center;margin:0 auto 32px;text-shadow:0 1px 16px #5a1d1480}#check .win{padding:26px 30px 30px;max-width:980px;margin:auto}#check .lead{margin:0;font-size:16px}
+#list{margin:12px 0 22px;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}#list label{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}#list input{width:22px;height:22px;flex:none;margin:3px 0 0;accent-color:var(--ink)}
+@media(max-width:800px){#list{grid-template-columns:minmax(0,1fr)}#check .stage{padding-block:44px 16px}#check .win{padding:20px 18px}}
+footer{border-top:1px solid var(--line);padding:44px 0 64px;font-size:15px;color:var(--soft)}footer h3{color:var(--ink)}footer ul{margin:12px 0 0;padding-left:1.2em}footer li{margin:5px 0;overflow-wrap:anywhere}
+</style>
+<section class="band" id="check"><div class="wrap"><div class="stage warm">
+<h2><span>上線前，</span><span>把這八件事勾完</span></h2>
+<div class="win"><p class="lead" id="cnt" aria-live="polite"></p><div id="list"></div><button class="btn main" id="copy">複製清單</button></div>
+</div></div></section>
+
+<footer><div class="wrap"><h3>參考來源</h3><ul>
+<li><a href="https://api-security.owasp.org/editions/2023/en/0xa9-improper-inventory-management/">OWASP API9:2023 Improper Inventory Management</a></li>
+<li><a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x22-V13-Configuration.md">OWASP ASVS 5.0.0 V13 Configuration</a></li>
+<li><a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x24-V15-Secure-Coding-and-Architecture.md">OWASP ASVS 5.0.0 V15 Secure Coding and Architecture</a></li>
+<li><a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x15-V6-Authentication.md">OWASP ASVS 5.0.0 V6 Authentication</a></li>
+<li><a href="https://www.acma.gov.au/acma-statement-2022-optus-data-breach">ACMA：Optus 資料外洩聲明</a></li>
+<li><a href="https://www.itnews.com.au/news/optus-breach-allegedly-enabled-by-access-control-coding-error-608985">iTnews：Optus breach allegedly enabled by access control coding error</a></li>
+<li><a href="https://www.techrepublic.com/article/optus-medibank-data-breaches-australia/">TechRepublic：Optus and Medibank Data Breach Cases</a></li>
+</ul></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const press=(host,i)=>[...host.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+/* 單選按鈕組 */
+const picker=(id,names,fn,start=0)=>{const h=$(id);h.innerHTML=names.map(n=>`<button type="button">${n}</button>`).join('');const go=i=>{press(h,i);fn(i)};h.onclick=e=>{const i=[...h.children].indexOf(e.target.closest('button'));if(i>=0)go(i)};go(start);return go};
+/* 開關組：list 為 [鍵, 標題, 說明] */
+const switches=(id,list,on,fn)=>{const h=$(id);h.innerHTML=list.map(c=>`<button type="button" aria-pressed="false"><i></i><span><b>${c[1]}</b><small>${c[2]}</small></span></button>`).join('');const draw=()=>{list.forEach((c,i)=>h.children[i].setAttribute('aria-pressed',!!on[c[0]]));fn()};h.onclick=e=>{const i=[...h.children].indexOf(e.target.closest('button'));if(i<0)return;on[list[i][0]]=!on[list[i][0]];draw()};draw();return draw};
+{const o=document.querySelector('nav ol'),c=o.querySelector('[aria-current]');o.scrollLeft=c.offsetLeft-o.offsetLeft-20}
+
+/* 本頁內容：做法、範例、測試、標準、清單 */
+const D={
+ "name": "API9:2023 不當的資產清冊管理",
+ "key": "api9-check",
+ "fix": [
+  [
+   "把舊版從文件上拿掉",
+   0,
+   "# openapi.yaml\n- /v1/accounts:    # 已移除說明\n  /v3/accounts: ...",
+   "文件沒了，API 還在。攻擊者從舊版 App、歷史網址、前端程式都找得到它，你自己反而忘了。"
+  ],
+  [
+   "每季請各單位填 Excel",
+   0,
+   "API清冊_2026Q4_final_v3.xlsx",
+   "只填得出大家記得的。影子 API 之所以叫影子，就是因為沒人會填。盤點不能只靠各單位填報。"
+  ],
+  [
+   "加上「已棄用」標頭",
+   0,
+   "Deprecation: true\nSunset: Sat, 27 Mar 2027 00:00:00 GMT",
+   "通知使用者是對的，但標頭不會自己把門關上。到期那天要真的停用，還要測試確認連不到。"
+  ],
+  [
+   "多來源自動比對，逐支指定負責人",
+   1,
+   "inventory  = from_registry()\ndiscovered = gateway | specs | code | dns | logs | scan\nunknown    = discovered - inventory   # 沒登記的，告警\nexpired    = past_sunset(inventory)   # 過期的，關閉",
+   "夠。用機器找出沒登記的，每一支都有負責人和下架日期，過期就真的關掉，而且天天比對。"
+  ],
+  [
+   "測試環境沒人知道網址",
+   0,
+   "# test-api.bank.example\n# 沒有公開，所以不用保護",
+   "憑證紀錄、DNS、程式碼都會洩漏網域名稱。OWASP 舉的例子就是研究人員找到測試主機，少了次數限制，直接猜中重設密碼的驗證碼。"
+  ]
+ ],
+ "codes": {
+  "比對程式": "def compare():\n    registered = registry.load()                      # 清冊：method + host + path\n    discovered = {\n        \"gateway\": gateway.list_routes(),\n        \"openapi\": specs.collect(\"git/**/openapi.yaml\"),\n        \"logs\":    logs.distinct_endpoints(days=30),\n        \"scan\":    scanner.latest(\"internet\"),\n    }\n    seen = set().union(*discovered.values())\n\n    for api in seen - registered.keys():              # 影子 API\n        found_in = [k for k, v in discovered.items() if api in v]\n        ticket.open(\"未登記的 API\", api, found_in)\n\n    for api, meta in registered.items():\n        if meta.sunset and meta.sunset < today() and api in seen:\n            ticket.open(\"已過下架日仍可連線\", api, meta.owner)   # 殭屍 API\n        if not meta.owner:\n            ticket.open(\"沒有負責人\", api)",
+  "清冊格式": "- id: API-001\n  name: 客戶帳戶交易明細查詢\n  path: GET /api/v3/accounts/{accountId}/transactions\n  environment: production\n  exposure: internet            # internet、partner、internal\n  owner: 帳務系統組             # 必填，離職要交接\n  data_class: 高                # 含個資與交易\n  auth: OAuth 2.0\n  gateway: gateway-01           # 沒走 Gateway 要說明原因\n  version: v3\n  status: active                # active、deprecated、retired\n  sunset: null                  # 棄用時必填\n  last_seen: 2026-12-31         # 由流量日誌自動更新",
+  "下架設定": "# 第一階段：公告期內，提醒還在用的人\nlocation /api/v1/ {\n    add_header Sunset \"Sat, 27 Mar 2027 00:00:00 GMT\" always;\n    add_header Link '<\/api/v3/>; rel=\"successor-version\"' always;\n    proxy_pass http://backend_v1;\n}\n\n# 第二階段：到期後改成這一段，並關閉後端主機\nlocation /api/v1/ {\n    return 410;      # Gone，明確告訴對方已經下架\n}"
+ },
+ "tests": [
+  [
+   "猜版本號",
+   "把 v3 改成 v1、v2",
+   "404 或 410",
+   "v1 還能用",
+   1
+  ],
+  [
+   "猜環境",
+   "test-api、uat-api、beta",
+   "外部連不到",
+   "test-api 可連",
+   1
+  ],
+  [
+   "繞過 Gateway",
+   "直接連後端主機",
+   "連線被拒",
+   "直接回資料",
+   0
+  ],
+  [
+   "已下架的 API",
+   "呼叫清冊上標示下架的",
+   "410",
+   "仍回 200",
+   0
+  ],
+  [
+   "舊版的防護",
+   "對 v2 登入連錯 20 次",
+   "一樣會暫停",
+   "無限次",
+   1
+  ],
+  [
+   "測試資料",
+   "看測試環境的內容",
+   "假資料",
+   "真實客戶姓名",
+   0
+  ],
+  [
+   "清冊對流量",
+   "近 30 天日誌比對清冊",
+   "全部都有登記",
+   "多出 3 支",
+   0
+  ],
+  [
+   "負責人",
+   "隨機抽 10 支問負責人",
+   "都有人回答",
+   "4 支沒人認",
+   0
+  ]
+ ],
+ "sumBad": "清冊對得上了，但舊版、測試環境還開著，防護也比較弱。找到之後要真的處理，盤點才有用。",
+ "sumOk": "八項都通過。讓比對程式每天跑，新冒出來的 API 隔天就會被發現。",
+ "asvs": [
+  [
+   "13.4.1",
+   1,
+   "部署時不能帶著 .git 等版本控制資料。",
+   "舊主機上有沒有留下原始碼？"
+  ],
+  [
+   "15.1.1",
+   1,
+   "文件要訂出第三方元件的修補與更新期限。",
+   "舊版 API 用的套件還有人更新嗎？"
+  ],
+  [
+   "15.2.1",
+   1,
+   "不能使用超過更新期限的元件。",
+   "舊系統有沒有逾期未修的元件？"
+  ],
+  [
+   "13.1.1",
+   2,
+   "把應用程式所有的通訊需求寫成文件，包含外部服務。",
+   "這支 API 會和誰交換資料？有清單嗎？",
+   1
+  ],
+  [
+   "6.3.4",
+   2,
+   "沒有未記錄的登入途徑，每條途徑控制一致。",
+   "舊版登入 API 有列進來嗎？"
+  ],
+  [
+   "13.4.5",
+   2,
+   "不對外公開內部文件與監控端點。",
+   "/actuator 從外面連得到嗎？"
+  ],
+  [
+   "14.1.1",
+   2,
+   "找出所有敏感資料並分級。",
+   "每支 API 經手哪一級資料？"
+  ],
+  [
+   "15.1.2",
+   2,
+   "維護第三方套件清單，例如 SBOM。",
+   "每支 API 用了哪些套件？"
+  ],
+  [
+   "15.2.3",
+   2,
+   "正式環境只放需要的程式，沒有測試碼。",
+   "正式環境裡有測試端點嗎？"
+  ]
+ ],
+ "checks": [
+  "清冊涵蓋正式、測試、夥伴、內部所有環境",
+  "每支 API 有負責人、版本、資料等級、對外範圍",
+  "用 Gateway、文件、程式碼、DNS、流量、掃描交叉比對",
+  "沒登記的 API 會自動告警",
+  "舊版有下架日期，到期真的關閉並驗證連不到",
+  "下架前的舊版，安全修補和新版一致",
+  "測試環境不對外，也不放真實資料",
+  "給第三方的資料流有登記、有核准、有期限"
+ ]
+};
+
+/* API：名稱、路徑、狀態、找得到它的來源、說明。狀態 0 已納管、1 舊版、2 影子、3 測試 */
+const AP=[['帳戶查詢','/v3/accounts',0,['gw','doc','code','log'],'現行版本，有負責人、有文件，走 Gateway。'],['轉帳','/v3/transfers',0,['gw','doc','code','log'],'現行版本，有負責人、有文件，走 Gateway。'],['舊版帳戶查詢','/v1/accounts',1,['code','log'],'三年前就該下架，但還有流量。它不檢查 MFA，還多回傳身分證字號。'],['客戶資料','/v3/customers',0,['gw','doc','code','log'],'現行版本，有負責人、有文件，走 Gateway。'],['除錯查詢','test-api/debug/accounts',3,['dns','code'],'測試環境對外開著，裡面放的是正式資料的複本。'],['行銷活動','campaign/api/leads',2,['dns','log'],'行銷請外包商做的活動網站，資安從來不知道它存在。'],['分行查詢','/v3/branches',0,['gw','doc','code'],'公開資料，已納管。'],['舊版登入','/v2/login',1,['code','log'],'給舊版 App 用的，沒有登入次數限制。'],['直連後端','backend-08:8443/accounts',2,['dns','scan'],'後端主機直接對外，完全繞過 Gateway。'],['對帳匯出','partner/export',2,['log','scan'],'兩年前給某家夥伴用，合作結束了，帳號還在。'],['內部監控','/actuator/env',3,['scan'],'監控端點沒有關，看得到環境變數。'],['影像上傳','legacy/upload.do',1,['scan','dns'],'併購前的舊系統，沒有人記得它。']];
+const SN=['已納管','舊版','影子 API','測試或內部'],on={gw:1,doc:0,code:0,dns:0,log:0,scan:0};let cur=-1;
+const seen=a=>a[3].some(k=>on[k]);
+const draw=()=>{const n=AP.filter(seen).length;$('tally').textContent=n===12?'12 支全部找到':`找到 ${n} 支，還有 ${12-n} 支沒人知道`;$('tally').className='tally '+(n===12?'good':'bad');
+  $('apis').innerHTML=AP.map((a,i)=>seen(a)?`<button type="button" data-i="${i}" aria-pressed="${i===cur}" class="${a[2]?'in1':'ok1'}">${a[0]}<b>${SN[a[2]]}</b></button>`:'<button type="button" disabled aria-label="還沒發現">?</button>').join('');
+  const a=AP[cur];if(a&&seen(a)){$('say').textContent=a[4];$('resp').textContent=`${a[0]}\n${a[1]}\n\n狀態：${SN[a[2]]}\n負責單位：${a[2]?'查無資料':'帳務系統組'}\n文件：${a[3].includes('doc')?'有':'沒有'}\n走 Gateway：${a[3].includes('gw')?'是':'否'}\n發現來源：${a[3].map(k=>SR.find(x=>x[0]===k)[1]).join('、')}`}
+  else{$('say').textContent=n===12?'六種來源互相補位才找得齊。點任何一支看細節。':n<=4?'只看 Gateway，看到的都是已經管好的。沒走 Gateway 的，正是最危險的那些。':'又多找到幾支。點方格看細節，再打開其他來源。';$('resp').textContent='點一支 API 看清冊資料'}};
+const SR=[['gw','API Gateway','已經納管的'],['doc','OpenAPI 文件','有人寫文件的'],['code','原始碼與部署設定','程式裡還留著的'],['dns','DNS 與憑證紀錄','有網域名稱的'],['log','流量日誌','真的有人在用的'],['scan','外部掃描','從外面連得到的']];
+switches('srcs',SR,on,draw);$('apis').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.i){cur=+b.dataset.i;draw();document.querySelector(`#apis [data-i="${cur}"]`).focus()}};
+
+/* 去留決定 */
+const Q=[['/v1/accounts：還有 200 位客戶的舊 App 在用，會多回傳身分證字號。',1,'馬上關會影響客戶，放著又危險。先拿掉多的欄位、補上檢查，再公告期限下架。'],['test-api/debug/accounts：測試環境對外開放，裡面是正式資料。',2,'沒有任何正當理由對外。先關，再查有沒有人讀過，資料也要清掉。'],['campaign/api/leads：行銷活動還在進行，正在收客戶資料。',0,'業務有需要，就納入清冊，補上負責人、安全檢查和活動結束後的下架日。'],['partner/export：合作已經結束，近半年沒有流量。',2,'沒有使用者，就沒有保留的理由。停用帳號並關閉端點。'],['/v2/login：舊 App 登入用，沒有次數限制，三個月後停止支援。',1,'先補上登入次數限制，到期就關。限期內的舊版，防護要和新版一樣。'],['backend-08:8443：後端主機直接對外，正式服務其實都走 Gateway。',2,'沒有人需要這條路。關掉對外連線，只允許 Gateway 連進來。']],QN=['納管保留','限期下架','立即關閉'];
+const got=new Set();$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${q[0]}</p><div><div class="row">${QN.map((n,j)=>`<button type="button" data-q="${i}" data-j="${j}">${n}</button>`).join('')}</div><p id="qa${i}" aria-live="polite"></p></div></div>`).join('');
+$('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.q,ok=+b.dataset.j===Q[i][1];b.classList.add(ok?'y':'n');if(ok){got.add(i);$('qa'+i).textContent='對。'+Q[i][2]}else if(!got.has(i))$('qa'+i).textContent='再想想：現在還有人需要它嗎？繼續開著的風險多大？';$('score').textContent=got.size===6?'答對 6 / 6。有人用就納管或限期，沒人用就關。':`答對 ${got.size} / 6`};
+
+/* 做法判斷 */
+{let cur=0;const done={},F=D.fix;
+const opts=()=>{$('opts').innerHTML=F.map((f,i)=>`<button type="button" aria-pressed="${i===cur}"><span>${f[0]}</span><i class="${f[1]?'good':'bad'}">${i in done?(f[1]?'夠':'不夠'):''}</i></button>`).join('')};
+const sheet=()=>{const f=F[cur],r=done[cur];$('sheet').innerHTML=`<h3>${f[0]}</h3><pre class="code">${esc(f[2])}</pre>`+(r===undefined?`<div class="ask"><span>這樣夠嗎？</span><button type="button" data-a="1">夠</button><button type="button" data-a="0">不夠</button></div>`:`<div class="ans"><span class="stamp hit ${f[1]?'good':'bad'}">${f[1]?'足夠':'不夠'}</span><p><b>${r===f[1]?'你判斷對了。':'再想一下。'}</b>${f[3]}</p></div>`)};
+$('opts').onclick=e=>{const i=[...$('opts').children].indexOf(e.target.closest('button'));if(i<0)return;cur=i;opts();$('opts').children[i].focus();sheet()};
+$('sheet').onclick=e=>{const v=e.target.dataset.a;if(v===undefined)return;done[cur]=+v;opts();sheet()};opts();sheet()}
+picker('lang',Object.keys(D.codes),i=>{$('codeb').textContent=Object.values(D.codes)[i]});
+
+/* 測試：第 5 欄 1 代表修補前會失敗 */
+{const T=D.tests;let tr=0;
+const rows=(n,fixed)=>{$('tests').innerHTML=T.map((t,i)=>{const o=i<n,leak=t[4]&&!fixed;return `<tr><td data-l="測試"><b>${t[0]}</b></td><td data-l="做法">${t[1]}</td><td data-l="預期">${t[2]}</td><td data-l="實際">${o?(leak?`<b class="bad">${t[3]}</b>`:t[2]):'未測'}</td><td data-l="判定">${o?(leak?'<b class="bad">有漏洞</b>':'<b class="good">通過</b>'):'－'}</td></tr>`}).join('')};
+const go=fixed=>{const me=++tr;let n=0;$('sum').textContent='測試中…';const s=()=>{if(me!==tr)return;rows(++n,fixed);if(n<T.length)return setTimeout(s,calm?0:220);$('sum').textContent=fixed?D.sumOk:D.sumBad;$('rerun').hidden=fixed;$('run').textContent='從頭再測'};s()};
+$('run').onclick=()=>go(false);$('rerun').onclick=()=>go(true);rows(0)}
+
+/* ASVS 對照 */
+picker('lv',['L1 就要做','做到 L2','做到 L3'],i=>{$('asvs').innerHTML=D.asvs.filter(x=>x[1]<=i+1).map(x=>`<tr class="${x[4]?'core':''}"><td data-l="編號"><b>${x[0]}</b></td><td data-l="等級">L${x[1]}</td><td data-l="白話說明">${x[2]}</td><td data-l="可以問">${x[3]}</td></tr>`).join('')},2);
+
+/* 檢核清單 */
+{const K=D.checks;let ck=[];try{ck=JSON.parse(localStorage.getItem(D.key))||[]}catch(e){}
+$('list').innerHTML=K.map((k,i)=>`<label><input type="checkbox" id="k${i}" ${ck.includes(i)?'checked':''}><span>${k}</span></label>`).join('');
+const cnt=()=>{const y=K.map((_,i)=>i).filter(i=>$('k'+i).checked);$('cnt').textContent=y.length===K.length?'八項都完成，可以送審了。':`已完成 ${y.length} 項，還有 ${K.length-y.length} 項。`;return y};
+$('list').onchange=()=>{const y=cnt();try{localStorage.setItem(D.key,JSON.stringify(y))}catch(e){}};cnt();
+$('copy').onclick=async()=>{const t=D.name+' 上線檢核\n'+K.map((k,i)=>`[${$('k'+i).checked?'x':' '}] ${k}`).join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='已複製清單'}catch(e){$('copy').textContent='無法複製，請手動選取'}setTimeout(()=>$('copy').textContent='複製清單',2000)}}
+}
+</script>
+</body>
+</html>

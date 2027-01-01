@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API6 未受限制存取敏感業務流程互動教學</title>
+<meta name="description" content="以餐廳訂位被一人訂滿比喻說明 OWASP API6:2023 Unrestricted Access to Sensitive Business Flows 的互動教學頁，繁體中文。讀者可以開關防護看匯率鎖定名額被誰占走、嘗試跳過交易步驟、判斷做法夠不夠，並對照 OWASP ASVS 5.0 與上線檢核清單。白底、細襯線大標，操作視窗浮在天空色柔焦漸層上。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fff;--ink:#29251e;--soft:#625e57;--line:#e5e5e5;--card:#f7f6f6;--night:#28241e;--night2:#38342d;--red:#b3261e;--redbg:#fbe7e4;--ok:#1d6b43;--okbg:#e4f2ea;
+--serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--mono:ui-monospace,Menlo,Consolas,"Noto Sans TC",monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{color-scheme:light;margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;text-wrap:balance}h1{font-size:clamp(34px,4.6vw,56px);line-height:1.2;letter-spacing:-.02em}h2{font-size:clamp(29px,3.7vw,46px);line-height:1.25;letter-spacing:-.02em;max-width:20em}h2 span{display:inline-block}h3{font-size:22px;line-height:1.4;letter-spacing:-.01em}
+p{margin:0;max-width:42em}code,pre{font-family:var(--mono);font-size:.92em}code{overflow-wrap:anywhere}pre{margin:0;overflow-x:auto;line-height:1.65}a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:8px}:focus-visible{outline:3px solid #2f86dd;outline-offset:2px}
+.wrap{max-width:1200px;margin:auto;padding:0 20px}.band{padding:104px 0}.lead{margin-top:18px;font-size:18px;color:var(--soft)}
+.btn{border:1px solid #d3d0ca;background:#fff;padding:6px 18px;font-weight:500}.btn:hover{background:var(--card)}.btn.main{background:var(--ink);border-color:var(--ink);color:#fff}.btn.main:hover{background:#45403a}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.win{background:#fff;border-radius:14px;box-shadow:0 0 0 6px #ffffff73,0 24px 60px -20px #1c2a1c66}
+.stage{position:relative;border-radius:12px;overflow:hidden;isolation:isolate}
+.stage::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#ffffff8c 1.1px,transparent 1.6px) 0 0/9px 9px;-webkit-mask:linear-gradient(200deg,transparent 30%,#000);mask:linear-gradient(200deg,transparent 30%,#000)}
+.sky{background:radial-gradient(50% 42% at 8% 92%,#e9b04d,transparent),radial-gradient(46% 60% at 96% 88%,#4f8f4a,transparent),radial-gradient(60% 46% at 50% 104%,#a9c76a,transparent),radial-gradient(40% 40% at 82% 22%,#d9f1fb,transparent),linear-gradient(#8bd6fb,#a9dff5 45%,#9cc4a0)}
+.dusk{background:radial-gradient(50% 60% at 92% 10%,#2f6f8f,transparent),radial-gradient(60% 60% at 6% 96%,#e08a3c,transparent),radial-gradient(50% 50% at 62% 100%,#b8453a,transparent),linear-gradient(120deg,#8fd3e6,#e7c27a)}
+.warm{background:radial-gradient(46% 70% at 30% 78%,#b9524a,transparent),radial-gradient(44% 70% at 78% 92%,#a8432c,transparent),radial-gradient(50% 50% at 46% 8%,#cf9a33,transparent),linear-gradient(110deg,#7dbfb0,#d99a5c 50%,#7dbfb0)}
+.stamp{display:inline-block;font:700 15px/1 "Noto Sans TC","PingFang TC",sans-serif;padding:8px 12px;border-radius:6px;background:var(--redbg);color:var(--red)}.stamp.good{background:var(--okbg)}
+.bad{color:var(--red)}.good{color:var(--ok)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}.hit{animation:pop .2s ease-out}
+@media(max-width:600px){.band{padding:68px 0}.lead{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{border-bottom:1px solid var(--line)}nav ol{list-style:none;margin:0;padding:10px 0;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:0 14px;font-size:14px}
+nav a,nav span{display:block;padding:5px 10px;margin-inline-start:-10px;color:#77736c;white-space:nowrap;border-radius:7px}nav a{color:var(--ink);text-decoration:none}nav a:hover{background:var(--card)}nav a[aria-current]{background:var(--ink);color:#fff;font-weight:500}
+@media(max-width:1100px){nav ol{display:flex;justify-content:start;gap:12px;overflow-x:auto;scrollbar-width:none;padding-inline-start:10px}nav li{flex:none}nav a,nav span{padding:10px}}
+</style>
+<nav aria-label="API 安全十大風險"><div class="wrap"><ol>
+<li><a href="API1-BOLA.html">API1 物件層級授權失效</a></li>
+<li><a href="API2-Broken-Authentication.html">API2 身分驗證失效</a></li>
+<li><a href="API3-BOPLA.html">API3 物件屬性層級授權失效</a></li>
+<li><a href="API4-Resource-Consumption.html">API4 未受限制的資源消耗</a></li>
+<li><a href="API5-BFLA.html">API5 功能層級授權失效</a></li>
+<li><a href="#try" aria-current="page">API6 未受限制存取敏感業務流程</a></li>
+<li><a href="API7-SSRF.html">API7 伺服器端請求偽造</a></li>
+<li><a href="API8-Security-Misconfiguration.html">API8 安全組態錯誤</a></li>
+<li><a href="API9-Improper-Inventory.html">API9 不當的資產清冊管理</a></li>
+<li><a href="API10-Unsafe-Consumption.html">API10 不安全使用 API</a></li>
+</ol></div></nav>
+
+<style>
+#try{padding:64px 0 0;text-align:center}#try .lead{margin-inline:auto;max-width:37em}
+#try .stage{margin-top:44px;padding:36px clamp(10px,4vw,56px) 44px;text-align:start}
+.lab{display:grid;grid-template:"f v" auto "r v" 1fr/minmax(0,5fr) minmax(0,7fr)}
+.slip{grid-area:f;padding:22px 24px;position:relative}.slip h2{font-size:22px}.slip dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 16px;font-size:15px}.slip dt{color:var(--soft)}.slip dd{margin:0}
+.url{margin:14px 0;padding:10px 14px;border-radius:8px;background:var(--card);font-family:var(--mono);font-size:14px;line-height:2.6}
+.url input{width:6.6em;font:700 17px var(--mono);height:44px;padding:0 9px;border:1px solid #b9b5ad;border-radius:7px;background:#fff;color:var(--ink)}
+#stamp{position:absolute;right:22px;top:22px}
+.side{grid-area:v;border-inline-start:1px solid var(--line);padding:22px 24px}
+.mode{display:flex;gap:4px;background:#f1f0ef;padding:4px;border-radius:10px;margin-bottom:14px}.mode button{flex:1;border:0;background:none;padding:6px 8px;font-weight:500;font-size:15px;color:var(--soft)}.mode button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0000002b}
+.vault{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.box{position:relative;aspect-ratio:6/5;border:1px solid var(--line);padding:0;background:var(--okbg);color:var(--ok);perspective:500px;overflow:hidden;text-align:center}
+.in{position:absolute;inset:0;display:grid;place-content:center;line-height:1.4;font-size:14px}.in b{font-size:clamp(13px,1.5vw,18px)}.leak .in{background:var(--redbg);color:var(--red)}.leak{border-color:#e9b3ad}
+.door{position:absolute;inset:0;background:linear-gradient(#fbfbfa,#efeeec);color:var(--ink);transform-origin:left;transition:transform .35s;display:grid;place-content:center;justify-items:center;gap:8px}.box:hover .door{background:#fff}
+.open .door{transform:rotateY(-104deg)}.plate{font:700 clamp(13px,1.4vw,16px)/1 var(--mono)}
+.key{width:10px;height:10px;border-radius:50%;background:#8f8a81;position:relative}.key::after{content:"";position:absolute;left:3.5px;top:7px;width:3px;height:10px;background:#8f8a81}
+.no .door{background:#e9e7e4;color:var(--soft)}.no .key,.mine .key{display:none}.tag{font-size:14px;font-weight:500;line-height:1}.mine .tag{color:#1c65ad}
+.say{margin-top:16px;min-height:3.4em;font-weight:500}.resp{grid-area:r;margin:0 24px 24px;border-radius:8px;background:var(--night);color:#f3f1ed;padding:14px 16px;min-height:182px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fine{font-size:14px;color:var(--soft);margin:14px auto 0}
+@media(max-width:900px){#try{padding-top:44px}.lab{grid-template:"f" "v" "r"/minmax(0,1fr)}.side{border:0;border-top:1px solid var(--line);padding:18px 16px}.slip{padding:20px 16px}.resp{margin:0 16px 16px}#try .stage{padding-block:16px 20px}}
+@media(max-width:480px){.mode button{font-size:14px;padding:6px 2px}.vault{gap:5px}.door{gap:6px}.in{font-size:13px}}
+</style>
+<style>
+.panel{grid-area:f;padding:24px}.panel h2,.side h3{font-size:22px;margin-bottom:10px}.panel h2{line-height:1.4}.small{font-size:14px;color:var(--soft)}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chk button{display:flex;gap:12px;align-items:center;text-align:start;border:1px solid var(--line);background:#fff;padding:9px 12px;line-height:1.4}.chk button:hover{background:var(--card)}
+.chk i{flex:none;width:36px;height:20px;border-radius:10px;background:#c9c5bd;position:relative;transition:background .15s}.chk i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}.chk [aria-pressed=true] i{background:var(--ok)}.chk [aria-pressed=true] i::after{transform:translateX(16px)}
+.chk b{display:block;font-weight:500}.chk small{font-size:13px;color:var(--soft)}
+.tally{margin:18px 0 10px;font-weight:700}.say{min-height:5em}
+.tix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tix button{border:1px solid var(--line);background:#fff;padding:10px 6px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}.tix b{display:block}.in1{background:var(--redbg)!important;border-color:#e9b3ad!important}.ok1{background:var(--okbg)!important;border-color:#a9d3bb!important}.no1{background:#f1f0ef!important;color:var(--soft)}.tix [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.more{padding-top:0!important}.simu{border:1px solid var(--line);border-radius:12px;margin-top:32px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.ctl{padding:24px}.ctl .col{margin:10px 0 24px}.ctl .col:last-child{margin-bottom:0}.out{padding:24px;border-inline-start:1px solid var(--line);background:var(--card);border-radius:0 12px 12px 0}
+.col{display:grid;gap:6px}.col button{border:1px solid #d3d0ca;background:#fff;padding:7px 14px;text-align:start;font-size:15px;line-height:1.5}.col button:hover{background:var(--card)}.col button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:7px;margin:16px 0}.dots i{aspect-ratio:1;border-radius:50%;background:#8f8a81}.dots .stop{background:none;box-shadow:inset 0 0 0 1.5px #c4bfb6}.dots .hit1{background:var(--red)}.dots .me{background:#2f86dd}.dots .okd{background:#5aa37c}
+.key2{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft)}.key2 span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:7px;background:#8f8a81}.key2 .k2::before{background:none;box-shadow:inset 0 0 0 1.5px #a9a49b}.key2 .k3::before{background:var(--red)}.key2 .k4::before{background:#2f86dd}.key2 .k5::before{background:#5aa37c}
+.big{font:400 30px/1.35 var(--serif)}.txt{margin-top:14px;min-height:5em}
+label.rng{display:block;margin-bottom:20px;font-weight:500}label.rng output{float:inline-end;font:700 16px var(--mono)}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+.quiz{border:1px solid var(--line);border-radius:12px;padding:0 24px;margin-top:14px}.q{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:12px 32px;padding:18px 0;border-top:1px solid var(--line);align-items:center}.q:first-child{border:0}.q .row{gap:8px}.q button{border:1px solid #d3d0ca;background:#fff;padding:5px 14px;font-size:15px}.q button:hover{background:var(--card)}.q button.y{background:var(--okbg);border-color:#a9d3bb;color:var(--ok);font-weight:700}.q button.n{background:var(--redbg);border-color:#e9b3ad;color:var(--red);text-decoration:line-through}.q p+p,.q .row+p{margin-top:8px;font-size:15px}.score{margin-top:24px;font-weight:700}
+.case+.case{margin-top:72px;padding-top:56px;border-top:1px solid var(--line)}.case h3{font-size:26px;margin-bottom:14px}.case h3 span{display:inline-block}
+@media(max-width:900px){.panel{padding:20px 16px}}
+@media(max-width:800px){.simu{grid-template-columns:minmax(0,1fr)}.ctl,.out{padding:18px 16px}.out{border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px}.dots{gap:5px}.q{grid-template-columns:minmax(0,1fr)}.quiz{padding:0 16px}}
+@media(max-width:480px){.chk{gap:6px}.chk button{padding:8px;gap:8px}.tix{gap:6px}}
+@media(max-width:600px){.stack td{overflow-wrap:anywhere}}
+</style>
+<header id="try"><div class="wrap">
+<h1>每一張訂位都合規定，<br>餐廳卻被一個人訂滿</h1>
+<p class="lead">這就是未受限制存取敏感業務流程：API 沒有寫錯，每個請求也都合法，錯在沒有人管「整體用量合不合理」。銀行推出 24 個優惠匯率鎖定名額，有 10 位真實客戶想搶，也有人派了程式來。</p>
+<div class="stage sky"><div class="win lab">
+<div class="panel"><h2>加上哪些防護</h2><div class="chk" id="def" role="group" aria-label="防護" style="grid-template-columns:minmax(0,1fr)"></div>
+<div class="row" style="margin-top:16px"><button class="btn main" id="open">開放搶名額</button></div></div>
+<div class="side"><h3>24 個匯率鎖定名額</h3><p class="big" id="sres" aria-live="polite"></p><div class="dots" id="dots" aria-hidden="true" style="grid-template-columns:repeat(8,minmax(0,1fr));max-width:420px"></div>
+<div class="key2"><span class="k3">程式搶走</span><span class="k5">真實客戶</span><span class="k2">還空著</span></div><p class="say" id="say" aria-live="polite"></p></div>
+<pre class="resp" id="resp"></pre>
+</div></div>
+<p class="fine">示意模型，名額與人數都是假設值，用來比較各種防護的差別。</p>
+</div></header>
+
+<style>
+#harm{padding:72px 0 0}#harm .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#harm .wrap>div{background:var(--card);border-radius:10px;padding:22px 22px 26px}#harm p{font-size:15px;color:var(--soft);margin-top:10px}
+@media(max-width:900px){#harm .wrap{grid-template-columns:1fr 1fr}}@media(max-width:480px){#harm .wrap{grid-template-columns:1fr}}
+</style>
+<section id="harm" aria-label="可能影響"><div class="wrap">
+<div><h3>真客戶買不到</h3><p>限量名額、預約時段全被占走。</p></div>
+<div><h3>銀行承擔市場風險</h3><p>鎖了匯率不成交，等有利才買，損失由銀行吸收。</p></div>
+<div><h3>優惠被套利</h3><p>大量假帳號領開戶禮、推薦獎金。</p></div>
+<div><h3>人工成本暴增</h3><p>客服、審件、詐欺調查全被垃圾申請塞滿。</p></div>
+</div></section>
+
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 20px}.pick button{border:1px solid #d3d0ca;background:#fff;padding:6px 14px;text-align:start;font-size:15px}.pick button:hover{background:var(--card)}.pick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.9fr);gap:12px}
+.gate{padding:22px;background:var(--card);border-radius:10px;display:flex;flex-direction:column}.gate p{font-size:15px;margin-top:8px;color:var(--soft)}.gate strong{order:-1;align-self:start;margin-bottom:26px;font-size:14px;line-height:1;padding:7px 10px;border-radius:6px;background:#eae8e5;color:var(--soft)}
+.gate.pass strong{background:var(--okbg);color:var(--ok)}.gate.stop{background:var(--redbg)}.gate.stop strong{background:var(--red);color:#fff}.gate.stop p{color:var(--ink)}.gate.skip h3{color:#77736c}
+.end{padding:22px;background:var(--night);color:#fff;border-radius:10px}.end b{display:block;font:400 52px/1.3 var(--serif)}
+.why{margin-top:22px;font-size:18px}
+@media(max-width:900px){.gates{grid-template-columns:minmax(0,1fr)}.gate strong{margin-bottom:12px}}
+</style>
+<style>.steps{display:grid;gap:8px;margin-top:14px}.steps div{display:flex;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 14px}.steps b{font-weight:500}</style>
+<section class="band" id="flow"><div class="wrap">
+<h2><span>流程有四步，</span><span>但 API 可以直接敲最後一步</span></h2>
+<p class="lead">畫面會帶著客戶一步一步走，API 不會。每一步都是獨立的網址，只要後端沒記錄「走到哪了」，就能跳過檢查。</p>
+<div class="simu"><div class="ctl"><h3>呼叫哪一步</h3><div class="col" id="stp" role="group" aria-label="呼叫步驟"></div><h3>後端記不記得進度</h3><div class="mode" id="ord" role="group" aria-label="步驟檢查" style="margin-top:10px"></div></div>
+<div class="out"><p class="big" id="fres" aria-live="polite"></p><div class="steps" id="steps"></div><p class="txt" id="ftxt"></p><button type="button" class="btn" id="frst">重新開始</button></div></div>
+</div></section>
+
+<style>
+#fix{background:var(--night);color:#fff}#fix .lead,#fix .best>p,.keys p{color:#c9c5bd}.fix{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:12px;margin-top:40px}
+.opts{display:grid;gap:8px}.opts button{border:0;background:#302c25;color:#c9c5bd;padding:12px 18px;text-align:start;display:flex;justify-content:space-between;align-items:center;gap:10px;font:400 19px/1.4 var(--serif)}.opts button:hover{background:var(--night2)}.opts button[aria-pressed=true]{background:#48433b;color:#fff}
+.opts i{flex:none;font:700 14px/1 "Noto Sans TC","PingFang TC",sans-serif}.opts .bad{color:#ffb0a7}.opts .good{color:#95dbb3}
+.fix .stage{display:grid;align-items:center;padding:36px clamp(12px,4vw,48px);min-height:430px}.sheet{padding:24px;color:var(--ink)}
+.code{background:#1b1813;color:#f3f1ed;border-radius:8px;padding:16px 18px;margin-top:14px;font-size:14px}.sheet .code{background:var(--card);color:var(--ink)}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}.ask button{border:1px solid #d3d0ca;background:#fff;padding:6px 20px;font-weight:500}.ask button:hover{background:var(--card)}.ans{display:flex;gap:18px;align-items:start;margin-top:18px}.ans .stamp{flex:none}
+.best{margin-top:80px}.best .pick{margin:20px 0 0}.best .pick button{background:none;border-color:#6b655b}.best .pick button:hover{background:var(--night2)}.best .pick button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px}.keys p{font-size:15px;margin-top:6px}
+@media(max-width:900px){.fix,.keys{grid-template-columns:minmax(0,1fr)}.fix .stage{padding-block:16px;min-height:0}.sheet{padding:18px}.ans{flex-direction:column}}
+</style>
+<section class="band" id="fix"><div class="wrap">
+<h2><span>同事提了五種做法，</span><span>哪一種真的夠？</span></h2>
+<p class="lead">先選一個提案，判斷夠不夠，再看答案。</p>
+<div class="fix"><div class="opts" id="opts" role="group" aria-label="做法提案"></div><div class="stage dusk"><div class="win sheet" id="sheet" aria-live="polite"></div></div></div>
+<div class="best"><h3>可以照著寫的版本</h3><p>先由業務單位說清楚「正常會用多少」，再把這個數字寫進後端。</p>
+<div class="pick" id="lang" role="group" aria-label="範例"></div><pre class="code" id="codeb"></pre>
+<div class="keys"><div><h3>這題要業務一起答</h3><p>資安不知道一位客戶一天鎖幾次才正常，業務知道。</p></div><div><h3>看關聯，不只看帳號</h3><p>同裝置、同收款人、同電話的帳號，合起來算。</p></div><div><h3>大額要多人核准</h3><p>高價值流程不要讓一個人從頭做到尾。</p></div></div></div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse}th{white-space:nowrap;text-align:start;font-weight:500;color:var(--soft);font-size:15px;padding:12px 16px 12px 0}td{border-top:1px solid var(--line);padding:14px 16px 14px 0;vertical-align:top}td b{white-space:nowrap}
+.sheetlike{border:1px solid var(--line);border-radius:12px;padding:4px 24px;margin-top:20px;background:#fff}#sum{margin-top:20px;font-size:18px;min-height:3.4em}
+@media(max-width:600px){.sheetlike{padding:4px 16px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-top:1px solid var(--line)}.stack tr:first-child{border:0}.stack td{display:flow-root;border:0;padding:3px 0 3px 7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft)}}
+</style>
+<section class="band" id="test"><div class="wrap">
+<h2><span>寫一支小程式，</span><span>扮演最貪心的客戶</span></h2>
+<p class="lead">一般弱點掃描找不到這種問題，因為每個請求都合法。要照著業務流程設計測試，在測試環境執行。</p>
+<div class="row" style="margin-top:24px"><button class="btn main" id="run">執行測試</button><button class="btn" id="rerun" hidden>修補後重測</button></div>
+<div class="sheetlike"><table class="stack"><thead><tr><th>測試</th><th>做法</th><th>預期</th><th>實際</th><th>判定</th></tr></thead><tbody id="tests"></tbody></table></div>
+<p id="sum" aria-live="polite">這是一個虛構系統，已經限制每位客戶一筆。按下執行，看看還有沒有漏。</p>
+</div></section>
+
+<style>
+#standard{background:var(--card)}.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:40px 0 64px}.rate>div{color:var(--soft)}.rate b{display:block;color:var(--ink);font:400 34px/1.35 var(--serif)}.bar{height:6px;border-radius:3px;background:#dedbd6;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:#d9762f}
+#standard .pick{margin:16px 0 0}.core td:first-child b{background:var(--redbg);color:var(--red);padding:4px 8px;border-radius:6px;margin-inline-start:-8px}.note{margin-top:20px;max-width:none;color:var(--soft)}.note b{color:var(--ink)}
+@media(max-width:800px){.rate{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band" id="standard"><div class="wrap">
+<h2><span>OWASP 說很普遍，</span><span>ASVS 要求先定義什麼叫太多</span></h2>
+<div class="rate"><div>利用難度<b>容易</b><div class="bar"><i style="width:100%"></i></div></div><div>普遍程度<b>非常普遍</b><div class="bar"><i style="width:100%"></i></div></div><div>偵測難度<b>普通</b><div class="bar"><i style="width:66%"></i></div></div><div>技術影響<b>中等</b><div class="bar"><i style="width:66%"></i></div></div></div>
+<h3>OWASP ASVS 5.0 對應要求</h3>
+<div class="pick" id="lv" role="group" aria-label="ASVS 等級"></div>
+<div class="sheetlike"><table class="stack"><thead><tr><th>編號</th><th>等級</th><th>白話說明</th><th>驗收時可以問</th></tr></thead><tbody id="asvs"></tbody></table></div>
+<p class="note"><b>這裡的 L1 至 L3 是 ASVS 的驗證等級，</b>愈高要求愈多，且會包含前一級。它和 API 本身的安全分級是兩回事。</p>
+</div></section>
+
+<style>
+.case{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:48px;margin-top:36px;align-items:start}.case p{font-size:17px}.case p+p{margin-top:16px}.case dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 20px;background:var(--card);border-radius:10px;padding:24px;font-size:15px}.case dt{color:var(--soft)}.case dd{margin:0;font-weight:500}
+@media(max-width:800px){.case{grid-template-columns:minmax(0,1fr);gap:28px}}
+</style>
+<section class="band" id="case"><div class="wrap">
+<h2><span>兩個 OWASP 情境，</span><span>每一筆都是合法交易</span></h2>
+<div class="case"><div><h3><span>訂走九成機位，</span><span>再趁降價撿便宜</span></h3>
+<p>航空公司標榜取消免手續費。有人訂下某班機九成的座位，起飛前幾天全部取消。航空公司只好降價出清，他再用便宜價格買一張。</p>
+<p>沒有漏洞，也沒有被入侵，是規則被拿來利用。</p>
+<p><b>帶回來看自己的系統：</b>有沒有「先占著、不用付代價」的功能？匯率鎖定、預約臨櫃、活動報名都是。</p>
+</div>
+<dl><dt>來源</dt><dd>OWASP API6:2023 情境二</dd><dt>手法</dt><dd>大量預訂後取消</dd><dt>缺少的限制</dt><dd>單一使用者的占用上限、取消成本</dd></dl></div>
+<div class="case"><div><h3><span>遊戲機首賣日，</span><span>程式比人快</span></h3>
+<p>攻擊者寫好程式，從大量不同 IP 和地點同時下單，搶走大部分庫存再高價轉賣。</p>
+<p><b>帶回來看自己的系統：</b>限量優惠、開戶禮、高利活存開辦前，先問一句：如果有人用一千個帳號來，會發生什麼事？</p>
+</div>
+<dl><dt>來源</dt><dd>OWASP API6:2023 情境一</dd><dt>為什麼難擋</dt><dd>分散 IP，每筆都像正常訂單</dd><dt>OWASP 建議</dt><dd>辨識裝置、偵測非人行為、限制機器專用的 API</dd></dl></div>
+</div></section>
+
+<style>
+#check{padding-top:0}#check .stage{padding:64px clamp(12px,5vw,72px)}#check h2{color:#fff;text-align:center;margin:0 auto 32px;text-shadow:0 1px 16px #5a1d1480}#check .win{padding:26px 30px 30px;max-width:980px;margin:auto}#check .lead{margin:0;font-size:16px}
+#list{margin:12px 0 22px;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}#list label{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}#list input{width:22px;height:22px;flex:none;margin:3px 0 0;accent-color:var(--ink)}
+@media(max-width:800px){#list{grid-template-columns:minmax(0,1fr)}#check .stage{padding-block:44px 16px}#check .win{padding:20px 18px}}
+footer{border-top:1px solid var(--line);padding:44px 0 64px;font-size:15px;color:var(--soft)}footer h3{color:var(--ink)}footer ul{margin:12px 0 0;padding-left:1.2em}footer li{margin:5px 0;overflow-wrap:anywhere}
+</style>
+<section class="band" id="check"><div class="wrap"><div class="stage warm">
+<h2><span>上線前，</span><span>把這八件事勾完</span></h2>
+<div class="win"><p class="lead" id="cnt" aria-live="polite"></p><div id="list"></div><button class="btn main" id="copy">複製清單</button></div>
+</div></div></section>
+
+<footer><div class="wrap"><h3>參考來源</h3><ul>
+<li><a href="https://api-security.owasp.org/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/">OWASP API6:2023 Unrestricted Access to Sensitive Business Flows</a></li>
+<li><a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x11-V2-Validation-and-Business-Logic.md">OWASP ASVS 5.0.0 V2 Validation and Business Logic</a></li>
+<li><a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x16-V7-Session-Management.md">OWASP ASVS 5.0.0 V7 Session Management</a></li>
+<li><a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x24-V15-Secure-Coding-and-Architecture.md">OWASP ASVS 5.0.0 V15 Secure Coding and Architecture</a></li>
+</ul></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const press=(host,i)=>[...host.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+/* 單選按鈕組 */
+const picker=(id,names,fn,start=0)=>{const h=$(id);h.innerHTML=names.map(n=>`<button type="button">${n}</button>`).join('');const go=i=>{press(h,i);fn(i)};h.onclick=e=>{const i=[...h.children].indexOf(e.target.closest('button'));if(i>=0)go(i)};go(start);return go};
+/* 開關組：list 為 [鍵, 標題, 說明] */
+const switches=(id,list,on,fn)=>{const h=$(id);h.innerHTML=list.map(c=>`<button type="button" aria-pressed="false"><i></i><span><b>${c[1]}</b><small>${c[2]}</small></span></button>`).join('');const draw=()=>{list.forEach((c,i)=>h.children[i].setAttribute('aria-pressed',!!on[c[0]]));fn()};h.onclick=e=>{const i=[...h.children].indexOf(e.target.closest('button'));if(i<0)return;on[list[i][0]]=!on[list[i][0]];draw()};draw();return draw};
+{const o=document.querySelector('nav ol'),c=o.querySelector('[aria-current]');o.scrollLeft=c.offsetLeft-o.offsetLeft-20}
+
+/* 本頁內容：做法、範例、測試、標準、清單 */
+const D={
+ "name": "API6:2023 未受限制存取敏感業務流程",
+ "key": "api6-check",
+ "fix": [
+  [
+   "每個 IP 限制次數",
+   0,
+   "limiter.check(ip=request.ip, limit=10, per=60)",
+   "攻擊者會從很多 IP、很多地點同時來。OWASP 的遊戲機搶購情境就是這樣，每個 IP 看起來都很正常。"
+  ],
+  [
+   "所有步驟都加 CAPTCHA",
+   0,
+   "require_captcha(request)   # 每一支 API",
+   "真客戶先被煩走，攻擊者卻可以付錢請人代解。純系統介接的 API 也沒有人可以點圖。驗證要用在可疑的時候，不是每一次。"
+  ],
+  [
+   "依客戶、裝置、狀態設額度",
+   1,
+   "quota.check(customer, open_locks_max=1)\nquota.check(device_cluster, open_locks_max=2)\nrequire_state(flow, expected=\"QUOTED\")\nif risk.score(request) > HIGH:\n    require_step_up(customer)",
+   "夠。先定義「正常客戶會怎麼用」，再限制未完成數量、合併關聯帳號、檢查步驟，可疑時才加驗證。"
+  ],
+  [
+   "按鈕按一次就鎖住",
+   0,
+   "button.disabled = true;\nawait fetch(\"/api/v1/fx/rate-lock\", opts);",
+   "只防得了手滑。程式直接呼叫 API，不會經過你的按鈕。"
+  ],
+  [
+   "每週看報表，人工停權",
+   0,
+   "SELECT customer_id, COUNT(*)\nFROM rate_locks GROUP BY customer_id\nORDER BY 2 DESC;",
+   "事後追查有價值，但名額已經被搶走、損失也已經發生。要在當下就限制。"
+  ]
+ ],
+ "codes": {
+  "Python": "def create_rate_lock(customer_id: str, quote_id: str, device_id: str):\n    with db.transaction() as tx:\n        quote = tx.lock_quote(quote_id, customer_id)            # 鎖住這筆，防止同時送出\n        if quote is None or quote.state != \"QUOTED\":            # 步驟順序\n            raise Conflict(\"請先查詢匯率\")\n\n        if tx.count_open_locks(customer_id=customer_id) >= 1:   # 每位客戶\n            raise TooMany(\"您有一筆尚未成交\")\n        if tx.count_open_locks(device_group=graph.group_of(device_id)) >= 2:   # 關聯裝置\n            risk.flag(customer_id, reason=\"device_cluster\")\n            raise TooMany(\"請稍後再試\")\n\n        quote.state = \"LOCKED\"\n        quote.expires_at = utcnow() + timedelta(minutes=10)     # 到期自動釋放\n        tx.save(quote)",
+  "SQL 防同時送出": "-- 資料庫直接保證：一位客戶同時只能有一筆未成交\nCREATE UNIQUE INDEX one_open_lock_per_customer\n    ON rate_locks (customer_id)\n    WHERE state = 'LOCKED';        -- PostgreSQL 的部分索引\n\n-- 排程釋放逾時的鎖定\nUPDATE rate_locks\n   SET state = 'EXPIRED'\n WHERE state = 'LOCKED' AND expires_at < CURRENT_TIMESTAMP;",
+  "監控規則": "# 單看一筆都正常，要看整體\n- name: 鎖定多、成交少\n  when: locks_24h >= 10 and settled_24h / locks_24h < 0.1\n  group_by: device_cluster\n  action: step_up_auth\n\n- name: 完成速度不像人\n  when: seconds_from_quote_to_lock < 1\n  group_by: customer_id\n  action: step_up_auth\n\n- name: 全行鎖定金額異常\n  when: open_lock_amount > daily_limit * 0.8\n  action: page_on_call"
+ },
+ "tests": [
+  [
+   "重複申請",
+   "同一客戶連送 20 筆",
+   "第 2 筆起拒絕",
+   "20 筆都成功",
+   0
+  ],
+  [
+   "同時送出",
+   "同一瞬間送 10 筆",
+   "只有 1 筆成功",
+   "成功 4 筆",
+   1
+  ],
+  [
+   "多帳號同裝置",
+   "20 個帳號共用 2 台裝置",
+   "觸發關聯限制",
+   "全部成功",
+   1
+  ],
+  [
+   "跳過步驟",
+   "不查匯率直接扣款",
+   "拒絕",
+   "扣款成功",
+   0
+  ],
+  [
+   "占著不成交",
+   "鎖定後放著不管",
+   "10 分鐘釋放",
+   "一直占著",
+   1
+  ],
+  [
+   "不合理的速度",
+   "0.2 秒走完全部步驟",
+   "要求再驗證",
+   "直接成交",
+   0
+  ],
+  [
+   "重送同一筆",
+   "相同請求送兩次",
+   "只扣一次",
+   "扣了兩次",
+   0
+  ],
+  [
+   "走系統介接 API",
+   "改用夥伴 API 申請",
+   "一樣有額度",
+   "沒有限制",
+   0
+  ]
+ ],
+ "sumBad": "單一客戶守住了，但同時送出、多帳號和占著不放都漏了。「先查再寫」中間有空檔，要靠資料庫鎖定來補。",
+ "sumOk": "八項都通過。業務規則改變時，這組測試要跟著更新。",
+ "asvs": [
+  [
+   "2.3.1",
+   1,
+   "業務流程只能照順序走，不能跳步驟。",
+   "直接呼叫最後一步，會怎樣？"
+  ],
+  [
+   "2.4.1",
+   2,
+   "要有控制防止過量呼叫，避免垃圾資料、額度用盡等問題。",
+   "哪些流程有防自動化？",
+   1
+  ],
+  [
+   "2.1.3",
+   2,
+   "把每位使用者與全站的業務上限寫成文件。",
+   "一位客戶一天最多幾筆？誰決定的？"
+  ],
+  [
+   "2.3.2",
+   2,
+   "文件寫的上限，要真的實作。",
+   "實測超過上限會被擋嗎？"
+  ],
+  [
+   "2.3.3",
+   2,
+   "業務操作要全部完成，或全部復原。",
+   "扣款後當機，鎖定會還原嗎？"
+  ],
+  [
+   "2.3.4",
+   2,
+   "限量資源要有鎖定機制，不能被重複占用。",
+   "同時送兩筆，會成功幾筆？"
+  ],
+  [
+   "2.4.2",
+   3,
+   "流程要符合人類的合理速度。",
+   "一秒走完五個步驟，會被發現嗎？"
+  ],
+  [
+   "2.3.5",
+   3,
+   "高價值流程需要多人核准。",
+   "大額交易一個人就能完成嗎？"
+  ],
+  [
+   "7.5.3",
+   3,
+   "極敏感的交易前，要多一道驗證。",
+   "什麼條件會觸發再驗證？"
+  ],
+  [
+   "15.4.2",
+   3,
+   "檢查與執行要是同一個動作，中間不能有空檔。",
+   "檢查額度和寫入在同一個交易裡嗎？"
+  ]
+ ],
+ "checks": [
+  "已和業務單位列出「用太多會出事」的流程",
+  "每個流程都有每人與全站上限，寫成文件並實作",
+  "額度檢查和寫入在同一個交易，擋得住同時送出",
+  "同裝置、同收款人等關聯帳號會合併計算",
+  "後端記錄流程狀態，不能跳步驟",
+  "占用的名額會逾時釋放",
+  "可疑行為會觸發再驗證，而不是人人都要",
+  "夥伴與系統介接 API 套用相同額度"
+ ]
+};
+
+/* 搶名額模型 */
+const on={lim:0,dev:0,rel:0,hum:0};let shown=0,tm=0;
+const calc=()=>{let b=24;if(on.lim&&on.dev)b=2;else if(on.lim)b=20;else if(on.dev)b=18;if(on.rel)b=Math.floor(b/1.5);if(on.hum)b=Math.floor(b/1.5);return [b,Math.min(10,24-b)]};
+const note=()=>{const n=Object.values(on).filter(Boolean).length,[b,r]=calc();
+  return !n?'程式一秒送出 24 筆，真實客戶還在看說明頁，名額就沒了。每一筆請求單獨看都完全合法。':b===0?'四道防護互相補位，程式拿不到名額，10 位真實客戶都買到了。':on.lim&&!on.dev?`每位客戶限一筆，但對方準備了 20 個帳號，還是拿走 ${b} 個。要把共用裝置的帳號合併來看。`:on.dev&&!on.lim?`看得出 20 個帳號共用 2 台裝置，但沒有設上限，只擋掉一部分，還是被拿走 ${b} 個。`:`程式拿走 ${b} 個，真實客戶拿到 ${r} 個。再加一道試試。`};
+const paint=(b,r)=>{$('dots').innerHTML=Array.from({length:24},(_,i)=>`<i class="${i<b?'hit1':i<b+r?'okd':'stop'}"></i>`).join('')};
+const open=()=>{clearInterval(tm);const [b,r]=calc();let k=0;const end=()=>{$('sres').textContent=`真實客戶買到 ${r} / 10`;$('sres').className='big '+(r<10?'bad':'good');$('say').textContent=note()};
+  if(calm){paint(b,r);end();return}$('sres').textContent='搶購中…';$('sres').className='big';tm=setInterval(()=>{k++;paint(Math.min(k,b),Math.max(0,Math.min(k-b,r)));if(k>=b+r||k>24){clearInterval(tm);paint(b,r);end()}},45)};
+$('open').onclick=()=>{open();if(innerWidth<=900)$('sres').scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})};
+$('resp').textContent='POST /api/v1/fx/rate-lock\nAuthorization: Bearer <customer-token>\n\n{ "currencyPair": "USD/TWD", "amount": 1000 }\n\nHTTP/1.1 201 Created\n{ "status": "LOCKED", "expiresIn": 600 }';
+switches('def',[['lim','每位客戶最多 1 筆未成交','數未完成的申請，不是數請求'],['dev','同裝置的帳號合併計算','20 個帳號其實是 2 台裝置'],['rel','10 分鐘沒成交就釋放','不能一直占著等行情'],['hum','快得不像人就要再驗證','不到一秒完成全部步驟']],on,open);
+
+/* 步驟順序 */
+const ST=['查詢匯率','鎖定匯率','確認風險告知','扣款成交'];let pos=0,ord=0,log=[];
+const fl=m=>{$('steps').innerHTML=ST.map((s,i)=>`<div class="${log[i]==='skip'?'in1':i<pos?'ok1':''}"><b>${i+1}. ${s}</b><span>${log[i]==='skip'?'被跳過':i<pos?'完成':'未做'}</span></div>`).join('');$('fres').textContent=m[0];$('fres').className='big '+m[1];$('ftxt').textContent=m[2]};
+const zero=()=>{pos=0;log=[];fl(['從第一步開始','','試著直接點「扣款成交」，看後端會不會擋。'])};
+const call=i=>{if(i<pos)return fl([`「${ST[i]}」做過了`,'','重送同一步時，後端應該回上次的結果，不能再扣一次款。']);
+  if(i===pos){pos++;return fl([pos===4?'照順序完成':`「${ST[i]}」完成`,'good',pos===4?'四步都走完，風險告知也有確認紀錄。':'下一步可以照順序走，也可以試著跳過。'])}
+  if(ord)return fl(['擋下','good',`目前只走到第 ${pos} 步，不能做「${ST[i]}」。後端用流程狀態判斷，不相信請求自己說的。`]);
+  for(let j=pos;j<i;j++)log[j]='skip';pos=i+1;fl([`「${ST[i]}」成功了`,'bad',i===3?'沒有鎖定匯率，也沒有風險告知，錢卻扣了。日後有爭議時，銀行拿不出客戶確認過的紀錄。':'前面的步驟被跳過，後端沒有發現。'])};
+$('stp').innerHTML=ST.map((s,i)=>`<button type="button">${i+1}. ${s}</button>`).join('');$('stp').onclick=e=>{const i=[...$('stp').children].indexOf(e.target.closest('button'));if(i>=0)call(i)};
+picker('ord',['不記得','記得狀態'],i=>{ord=i;zero()});$('frst').onclick=zero;
+
+/* 做法判斷 */
+{let cur=0;const done={},F=D.fix;
+const opts=()=>{$('opts').innerHTML=F.map((f,i)=>`<button type="button" aria-pressed="${i===cur}"><span>${f[0]}</span><i class="${f[1]?'good':'bad'}">${i in done?(f[1]?'夠':'不夠'):''}</i></button>`).join('')};
+const sheet=()=>{const f=F[cur],r=done[cur];$('sheet').innerHTML=`<h3>${f[0]}</h3><pre class="code">${esc(f[2])}</pre>`+(r===undefined?`<div class="ask"><span>這樣夠嗎？</span><button type="button" data-a="1">夠</button><button type="button" data-a="0">不夠</button></div>`:`<div class="ans"><span class="stamp hit ${f[1]?'good':'bad'}">${f[1]?'足夠':'不夠'}</span><p><b>${r===f[1]?'你判斷對了。':'再想一下。'}</b>${f[3]}</p></div>`)};
+$('opts').onclick=e=>{const i=[...$('opts').children].indexOf(e.target.closest('button'));if(i<0)return;cur=i;opts();$('opts').children[i].focus();sheet()};
+$('sheet').onclick=e=>{const v=e.target.dataset.a;if(v===undefined)return;done[cur]=+v;opts();sheet()};opts();sheet()}
+picker('lang',Object.keys(D.codes),i=>{$('codeb').textContent=Object.values(D.codes)[i]});
+
+/* 測試：第 5 欄 1 代表修補前會失敗 */
+{const T=D.tests;let tr=0;
+const rows=(n,fixed)=>{$('tests').innerHTML=T.map((t,i)=>{const o=i<n,leak=t[4]&&!fixed;return `<tr><td data-l="測試"><b>${t[0]}</b></td><td data-l="做法">${t[1]}</td><td data-l="預期">${t[2]}</td><td data-l="實際">${o?(leak?`<b class="bad">${t[3]}</b>`:t[2]):'未測'}</td><td data-l="判定">${o?(leak?'<b class="bad">有漏洞</b>':'<b class="good">通過</b>'):'－'}</td></tr>`}).join('')};
+const go=fixed=>{const me=++tr;let n=0;$('sum').textContent='測試中…';const s=()=>{if(me!==tr)return;rows(++n,fixed);if(n<T.length)return setTimeout(s,calm?0:220);$('sum').textContent=fixed?D.sumOk:D.sumBad;$('rerun').hidden=fixed;$('run').textContent='從頭再測'};s()};
+$('run').onclick=()=>go(false);$('rerun').onclick=()=>go(true);rows(0)}
+
+/* ASVS 對照 */
+picker('lv',['L1 就要做','做到 L2','做到 L3'],i=>{$('asvs').innerHTML=D.asvs.filter(x=>x[1]<=i+1).map(x=>`<tr class="${x[4]?'core':''}"><td data-l="編號"><b>${x[0]}</b></td><td data-l="等級">L${x[1]}</td><td data-l="白話說明">${x[2]}</td><td data-l="可以問">${x[3]}</td></tr>`).join('')},2);
+
+/* 檢核清單 */
+{const K=D.checks;let ck=[];try{ck=JSON.parse(localStorage.getItem(D.key))||[]}catch(e){}
+$('list').innerHTML=K.map((k,i)=>`<label><input type="checkbox" id="k${i}" ${ck.includes(i)?'checked':''}><span>${k}</span></label>`).join('');
+const cnt=()=>{const y=K.map((_,i)=>i).filter(i=>$('k'+i).checked);$('cnt').textContent=y.length===K.length?'八項都完成，可以送審了。':`已完成 ${y.length} 項，還有 ${K.length-y.length} 項。`;return y};
+$('list').onchange=()=>{const y=cnt();try{localStorage.setItem(D.key,JSON.stringify(y))}catch(e){}};cnt();
+$('copy').onclick=async()=>{const t=D.name+' 上線檢核\n'+K.map((k,i)=>`[${$('k'+i).checked?'x':' '}] ${k}`).join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='已複製清單'}catch(e){$('copy').textContent='無法複製，請手動選取'}setTimeout(()=>$('copy').textContent='複製清單',2000)}}
+}
+</script>
+</body>
+</html>

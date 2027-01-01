@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API5 功能層級授權失效（BFLA）互動教學</title>
+<meta name="description" content="以飯店房卡刷開員工專用門比喻說明 OWASP API5:2023 BFLA 的互動教學頁，繁體中文。讀者可以拿不同身分的卡刷各種 API 門、比較三種後端檢查方式、練習分辨 BOLA、BOPLA、BFLA，並對照 OWASP ASVS 5.0 與上線檢核清單。白底、細襯線大標，操作視窗浮在天空色柔焦漸層上。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fff;--ink:#29251e;--soft:#625e57;--line:#e5e5e5;--card:#f7f6f6;--night:#28241e;--night2:#38342d;--red:#b3261e;--redbg:#fbe7e4;--ok:#1d6b43;--okbg:#e4f2ea;
+--serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--mono:ui-monospace,Menlo,Consolas,"Noto Sans TC",monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{color-scheme:light;margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;text-wrap:balance}h1{font-size:clamp(34px,4.6vw,56px);line-height:1.2;letter-spacing:-.02em}h2{font-size:clamp(29px,3.7vw,46px);line-height:1.25;letter-spacing:-.02em;max-width:20em}h2 span{display:inline-block}h3{font-size:22px;line-height:1.4;letter-spacing:-.01em}
+p{margin:0;max-width:42em}code,pre{font-family:var(--mono);font-size:.92em}code{overflow-wrap:anywhere}pre{margin:0;overflow-x:auto;line-height:1.65}a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:8px}:focus-visible{outline:3px solid #2f86dd;outline-offset:2px}
+.wrap{max-width:1200px;margin:auto;padding:0 20px}.band{padding:104px 0}.lead{margin-top:18px;font-size:18px;color:var(--soft)}
+.btn{border:1px solid #d3d0ca;background:#fff;padding:6px 18px;font-weight:500}.btn:hover{background:var(--card)}.btn.main{background:var(--ink);border-color:var(--ink);color:#fff}.btn.main:hover{background:#45403a}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.win{background:#fff;border-radius:14px;box-shadow:0 0 0 6px #ffffff73,0 24px 60px -20px #1c2a1c66}
+.stage{position:relative;border-radius:12px;overflow:hidden;isolation:isolate}
+.stage::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#ffffff8c 1.1px,transparent 1.6px) 0 0/9px 9px;-webkit-mask:linear-gradient(200deg,transparent 30%,#000);mask:linear-gradient(200deg,transparent 30%,#000)}
+.sky{background:radial-gradient(50% 42% at 8% 92%,#e9b04d,transparent),radial-gradient(46% 60% at 96% 88%,#4f8f4a,transparent),radial-gradient(60% 46% at 50% 104%,#a9c76a,transparent),radial-gradient(40% 40% at 82% 22%,#d9f1fb,transparent),linear-gradient(#8bd6fb,#a9dff5 45%,#9cc4a0)}
+.dusk{background:radial-gradient(50% 60% at 92% 10%,#2f6f8f,transparent),radial-gradient(60% 60% at 6% 96%,#e08a3c,transparent),radial-gradient(50% 50% at 62% 100%,#b8453a,transparent),linear-gradient(120deg,#8fd3e6,#e7c27a)}
+.warm{background:radial-gradient(46% 70% at 30% 78%,#b9524a,transparent),radial-gradient(44% 70% at 78% 92%,#a8432c,transparent),radial-gradient(50% 50% at 46% 8%,#cf9a33,transparent),linear-gradient(110deg,#7dbfb0,#d99a5c 50%,#7dbfb0)}
+.stamp{display:inline-block;font:700 15px/1 "Noto Sans TC","PingFang TC",sans-serif;padding:8px 12px;border-radius:6px;background:var(--redbg);color:var(--red)}.stamp.good{background:var(--okbg)}
+.bad{color:var(--red)}.good{color:var(--ok)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}.hit{animation:pop .2s ease-out}
+@media(max-width:600px){.band{padding:68px 0}.lead{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{border-bottom:1px solid var(--line)}nav ol{list-style:none;margin:0;padding:10px 0;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:0 14px;font-size:14px}
+nav a,nav span{display:block;padding:5px 10px;margin-inline-start:-10px;color:#77736c;white-space:nowrap;border-radius:7px}nav a{color:var(--ink);text-decoration:none}nav a:hover{background:var(--card)}nav a[aria-current]{background:var(--ink);color:#fff;font-weight:500}
+@media(max-width:1100px){nav ol{display:flex;justify-content:start;gap:12px;overflow-x:auto;scrollbar-width:none;padding-inline-start:10px}nav li{flex:none}nav a,nav span{padding:10px}}
+</style>
+<nav aria-label="API 安全十大風險"><div class="wrap"><ol>
+<li><a href="API1-BOLA.html">API1 物件層級授權失效</a></li>
+<li><a href="API2-Broken-Authentication.html">API2 身分驗證失效</a></li>
+<li><a href="API3-BOPLA.html">API3 物件屬性層級授權失效</a></li>
+<li><a href="API4-Resource-Consumption.html">API4 未受限制的資源消耗</a></li>
+<li><a href="#try" aria-current="page">API5 功能層級授權失效</a></li>
+<li><a href="API6-Sensitive-Business-Flows.html">API6 未受限制存取敏感業務流程</a></li>
+<li><a href="API7-SSRF.html">API7 伺服器端請求偽造</a></li>
+<li><a href="API8-Security-Misconfiguration.html">API8 安全組態錯誤</a></li>
+<li><a href="API9-Improper-Inventory.html">API9 不當的資產清冊管理</a></li>
+<li><a href="API10-Unsafe-Consumption.html">API10 不安全使用 API</a></li>
+</ol></div></nav>
+
+<style>
+#try{padding:64px 0 0;text-align:center}#try .lead{margin-inline:auto;max-width:37em}
+#try .stage{margin-top:44px;padding:36px clamp(10px,4vw,56px) 44px;text-align:start}
+.lab{display:grid;grid-template:"f v" auto "r v" 1fr/minmax(0,5fr) minmax(0,7fr)}
+.slip{grid-area:f;padding:22px 24px;position:relative}.slip h2{font-size:22px}.slip dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 16px;font-size:15px}.slip dt{color:var(--soft)}.slip dd{margin:0}
+.url{margin:14px 0;padding:10px 14px;border-radius:8px;background:var(--card);font-family:var(--mono);font-size:14px;line-height:2.6}
+.url input{width:6.6em;font:700 17px var(--mono);height:44px;padding:0 9px;border:1px solid #b9b5ad;border-radius:7px;background:#fff;color:var(--ink)}
+#stamp{position:absolute;right:22px;top:22px}
+.side{grid-area:v;border-inline-start:1px solid var(--line);padding:22px 24px}
+.mode{display:flex;gap:4px;background:#f1f0ef;padding:4px;border-radius:10px;margin-bottom:14px}.mode button{flex:1;border:0;background:none;padding:6px 8px;font-weight:500;font-size:15px;color:var(--soft)}.mode button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0000002b}
+.vault{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.box{position:relative;aspect-ratio:6/5;border:1px solid var(--line);padding:0;background:var(--okbg);color:var(--ok);perspective:500px;overflow:hidden;text-align:center}
+.in{position:absolute;inset:0;display:grid;place-content:center;line-height:1.4;font-size:14px}.in b{font-size:clamp(13px,1.5vw,18px)}.leak .in{background:var(--redbg);color:var(--red)}.leak{border-color:#e9b3ad}
+.door{position:absolute;inset:0;background:linear-gradient(#fbfbfa,#efeeec);color:var(--ink);transform-origin:left;transition:transform .35s;display:grid;place-content:center;justify-items:center;gap:8px}.box:hover .door{background:#fff}
+.open .door{transform:rotateY(-104deg)}.plate{font:700 clamp(13px,1.4vw,16px)/1 var(--mono)}
+.key{width:10px;height:10px;border-radius:50%;background:#8f8a81;position:relative}.key::after{content:"";position:absolute;left:3.5px;top:7px;width:3px;height:10px;background:#8f8a81}
+.no .door{background:#e9e7e4;color:var(--soft)}.no .key,.mine .key{display:none}.tag{font-size:14px;font-weight:500;line-height:1}.mine .tag{color:#1c65ad}
+.say{margin-top:16px;min-height:3.4em;font-weight:500}.resp{grid-area:r;margin:0 24px 24px;border-radius:8px;background:var(--night);color:#f3f1ed;padding:14px 16px;min-height:182px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fine{font-size:14px;color:var(--soft);margin:14px auto 0}
+@media(max-width:900px){#try{padding-top:44px}.lab{grid-template:"f" "v" "r"/minmax(0,1fr)}.side{border:0;border-top:1px solid var(--line);padding:18px 16px}.slip{padding:20px 16px}.resp{margin:0 16px 16px}#try .stage{padding-block:16px 20px}}
+@media(max-width:480px){.mode button{font-size:14px;padding:6px 2px}.vault{gap:5px}.door{gap:6px}.in{font-size:13px}}
+</style>
+<style>
+.panel{grid-area:f;padding:24px}.panel h2,.side h3{font-size:22px;margin-bottom:10px}.panel h2{line-height:1.4}.small{font-size:14px;color:var(--soft)}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chk button{display:flex;gap:12px;align-items:center;text-align:start;border:1px solid var(--line);background:#fff;padding:9px 12px;line-height:1.4}.chk button:hover{background:var(--card)}
+.chk i{flex:none;width:36px;height:20px;border-radius:10px;background:#c9c5bd;position:relative;transition:background .15s}.chk i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}.chk [aria-pressed=true] i{background:var(--ok)}.chk [aria-pressed=true] i::after{transform:translateX(16px)}
+.chk b{display:block;font-weight:500}.chk small{font-size:13px;color:var(--soft)}
+.tally{margin:18px 0 10px;font-weight:700}.say{min-height:5em}
+.tix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tix button{border:1px solid var(--line);background:#fff;padding:10px 6px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}.tix b{display:block}.in1{background:var(--redbg)!important;border-color:#e9b3ad!important}.ok1{background:var(--okbg)!important;border-color:#a9d3bb!important}.no1{background:#f1f0ef!important;color:var(--soft)}.tix [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.more{padding-top:0!important}.simu{border:1px solid var(--line);border-radius:12px;margin-top:32px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.ctl{padding:24px}.ctl .col{margin:10px 0 24px}.ctl .col:last-child{margin-bottom:0}.out{padding:24px;border-inline-start:1px solid var(--line);background:var(--card);border-radius:0 12px 12px 0}
+.col{display:grid;gap:6px}.col button{border:1px solid #d3d0ca;background:#fff;padding:7px 14px;text-align:start;font-size:15px;line-height:1.5}.col button:hover{background:var(--card)}.col button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:7px;margin:16px 0}.dots i{aspect-ratio:1;border-radius:50%;background:#8f8a81}.dots .stop{background:none;box-shadow:inset 0 0 0 1.5px #c4bfb6}.dots .hit1{background:var(--red)}.dots .me{background:#2f86dd}.dots .okd{background:#5aa37c}
+.key2{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft)}.key2 span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:7px;background:#8f8a81}.key2 .k2::before{background:none;box-shadow:inset 0 0 0 1.5px #a9a49b}.key2 .k3::before{background:var(--red)}.key2 .k4::before{background:#2f86dd}.key2 .k5::before{background:#5aa37c}
+.big{font:400 30px/1.35 var(--serif)}.txt{margin-top:14px;min-height:5em}
+label.rng{display:block;margin-bottom:20px;font-weight:500}label.rng output{float:inline-end;font:700 16px var(--mono)}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+.quiz{border:1px solid var(--line);border-radius:12px;padding:0 24px;margin-top:14px}.q{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:12px 32px;padding:18px 0;border-top:1px solid var(--line);align-items:center}.q:first-child{border:0}.q .row{gap:8px}.q button{border:1px solid #d3d0ca;background:#fff;padding:5px 14px;font-size:15px}.q button:hover{background:var(--card)}.q button.y{background:var(--okbg);border-color:#a9d3bb;color:var(--ok);font-weight:700}.q button.n{background:var(--redbg);border-color:#e9b3ad;color:var(--red);text-decoration:line-through}.q p+p,.q .row+p{margin-top:8px;font-size:15px}.score{margin-top:24px;font-weight:700}
+.case+.case{margin-top:72px;padding-top:56px;border-top:1px solid var(--line)}.case h3{font-size:26px;margin-bottom:14px}.case h3 span{display:inline-block}
+@media(max-width:900px){.panel{padding:20px 16px}}
+@media(max-width:800px){.simu{grid-template-columns:minmax(0,1fr)}.ctl,.out{padding:18px 16px}.out{border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px}.dots{gap:5px}.q{grid-template-columns:minmax(0,1fr)}.quiz{padding:0 16px}}
+@media(max-width:480px){.chk{gap:6px}.chk button{padding:8px;gap:8px}.tix{gap:6px}}
+@media(max-width:600px){.stack td{overflow-wrap:anywhere}}
+.card{border-radius:12px;padding:18px 20px;background:linear-gradient(120deg,#cfeaf8,#f3e3c3);margin-bottom:16px}.card b{display:block;font:400 24px/1.4 var(--serif)}.card small{font:500 14px var(--mono)}
+.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.doors button{text-align:start;border:1px solid var(--line);background:linear-gradient(#fbfbfa,#efeeec);padding:15px 14px;line-height:1.5}.doors button:hover{background:#fff}.doors b{display:flex;justify-content:space-between;gap:8px;font-weight:500;font-size:15px}.doors code{font-size:13px;color:var(--soft)}.doors em{font-style:normal;font-weight:700;flex:none}
+@media(max-width:480px){.doors{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header id="try"><div class="wrap">
+<h1>拿房客的卡，<br>刷開了員工專用的門</h1>
+<p class="lead">這就是 BFLA（功能層級授權失效）：API 確認你有登入，卻沒確認「這個功能是不是你能用的」。每扇門是一支 API，選一張卡去刷，看哪些門不該開卻開了。</p>
+<div class="stage sky"><div class="win lab">
+<div class="panel"><div class="card"><b id="cn"></b><small id="cr"></small></div><h2>換一張卡</h2><div class="col" id="cards" role="group" aria-label="身分"></div>
+<h2 style="margin-top:20px">後端怎麼管</h2><div class="col" id="pol" role="group" aria-label="後端檢查方式"></div></div>
+<div class="side"><h3>八扇門</h3><div class="doors" id="doors"></div><p class="tally" id="tally" aria-live="polite"></p><p class="say" id="say" aria-live="polite" style="margin-top:0"></p></div>
+<pre class="resp" id="resp"></pre>
+</div></div>
+<p class="fine">模擬環境，帳號與端點都是虛構的，不會送出任何真實請求。</p>
+</div></header>
+
+<style>
+#harm{padding:72px 0 0}#harm .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#harm .wrap>div{background:var(--card);border-radius:10px;padding:22px 22px 26px}#harm p{font-size:15px;color:var(--soft);margin-top:10px}
+@media(max-width:900px){#harm .wrap{grid-template-columns:1fr 1fr}}@media(max-width:480px){#harm .wrap{grid-template-columns:1fr}}
+</style>
+<section id="harm" aria-label="可能影響"><div class="wrap">
+<div><h3>整批資料被匯出</h3><p>一般客戶呼叫得到「匯出全部使用者」。</p></div>
+<div><h3>帳號被刪除或停用</h3><p>把 GET 換成 DELETE，就能刪別人的帳號。</p></div>
+<div><h3>自己核准自己</h3><p>送件人呼叫得到主管的核准功能。</p></div>
+<div><h3>替自己開管理員</h3><p>呼叫邀請 API，發一張管理員邀請給自己。</p></div>
+</div></section>
+
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 20px}.pick button{border:1px solid #d3d0ca;background:#fff;padding:6px 14px;text-align:start;font-size:15px}.pick button:hover{background:var(--card)}.pick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.9fr);gap:12px}
+.gate{padding:22px;background:var(--card);border-radius:10px;display:flex;flex-direction:column}.gate p{font-size:15px;margin-top:8px;color:var(--soft)}.gate strong{order:-1;align-self:start;margin-bottom:26px;font-size:14px;line-height:1;padding:7px 10px;border-radius:6px;background:#eae8e5;color:var(--soft)}
+.gate.pass strong{background:var(--okbg);color:var(--ok)}.gate.stop{background:var(--redbg)}.gate.stop strong{background:var(--red);color:#fff}.gate.stop p{color:var(--ink)}.gate.skip h3{color:#77736c}
+.end{padding:22px;background:var(--night);color:#fff;border-radius:10px}.end b{display:block;font:400 52px/1.3 var(--serif)}
+.why{margin-top:22px;font-size:18px}
+@media(max-width:900px){.gates{grid-template-columns:minmax(0,1fr)}.gate strong{margin-bottom:12px}}
+</style>
+<section class="band" id="sort"><div class="wrap">
+<h2><span>三種授權失效，</span><span>你分得出來嗎？</span></h2>
+<p class="lead">API1、API3、API5 都是授權問題，只差在漏查了哪一層：哪一筆資料、哪一個欄位，還是哪一個功能。替每個情境選一個。</p>
+<p class="score" id="score" aria-live="polite">答對 0 / 6</p><div class="quiz" id="quiz"></div>
+</div></section>
+
+<style>
+#fix{background:var(--night);color:#fff}#fix .lead,#fix .best>p,.keys p{color:#c9c5bd}.fix{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:12px;margin-top:40px}
+.opts{display:grid;gap:8px}.opts button{border:0;background:#302c25;color:#c9c5bd;padding:12px 18px;text-align:start;display:flex;justify-content:space-between;align-items:center;gap:10px;font:400 19px/1.4 var(--serif)}.opts button:hover{background:var(--night2)}.opts button[aria-pressed=true]{background:#48433b;color:#fff}
+.opts i{flex:none;font:700 14px/1 "Noto Sans TC","PingFang TC",sans-serif}.opts .bad{color:#ffb0a7}.opts .good{color:#95dbb3}
+.fix .stage{display:grid;align-items:center;padding:36px clamp(12px,4vw,48px);min-height:430px}.sheet{padding:24px;color:var(--ink)}
+.code{background:#1b1813;color:#f3f1ed;border-radius:8px;padding:16px 18px;margin-top:14px;font-size:14px}.sheet .code{background:var(--card);color:var(--ink)}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}.ask button{border:1px solid #d3d0ca;background:#fff;padding:6px 20px;font-weight:500}.ask button:hover{background:var(--card)}.ans{display:flex;gap:18px;align-items:start;margin-top:18px}.ans .stamp{flex:none}
+.best{margin-top:80px}.best .pick{margin:20px 0 0}.best .pick button{background:none;border-color:#6b655b}.best .pick button:hover{background:var(--night2)}.best .pick button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px}.keys p{font-size:15px;margin-top:6px}
+@media(max-width:900px){.fix,.keys{grid-template-columns:minmax(0,1fr)}.fix .stage{padding-block:16px;min-height:0}.sheet{padding:18px}.ans{flex-direction:column}}
+</style>
+<section class="band" id="fix"><div class="wrap">
+<h2><span>同事提了五種做法，</span><span>哪一種真的夠？</span></h2>
+<p class="lead">先選一個提案，判斷夠不夠，再看答案。</p>
+<div class="fix"><div class="opts" id="opts" role="group" aria-label="做法提案"></div><div class="stage dusk"><div class="win sheet" id="sheet" aria-live="polite"></div></div></div>
+<div class="best"><h3>可以照著寫的版本</h3><p>集中在一個地方定義「誰能用什麼功能」，沒有列到的一律拒絕。</p>
+<div class="pick" id="lang" role="group" aria-label="範例"></div><pre class="code" id="codeb"></pre>
+<div class="keys"><div><h3>方法也是功能</h3><p>同一個網址，GET 能用不代表 DELETE 能用，要分開授權。</p></div><div><h3>所有入口同一套規則</h3><p>網頁、App、舊版 API 都走同一個授權模組。</p></div><div><h3>管理介面再加一層</h3><p>限制來源裝置、要求 MFA，不要只靠角色。</p></div></div></div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse}th{white-space:nowrap;text-align:start;font-weight:500;color:var(--soft);font-size:15px;padding:12px 16px 12px 0}td{border-top:1px solid var(--line);padding:14px 16px 14px 0;vertical-align:top}td b{white-space:nowrap}
+.sheetlike{border:1px solid var(--line);border-radius:12px;padding:4px 24px;margin-top:20px;background:#fff}#sum{margin-top:20px;font-size:18px;min-height:3.4em}
+@media(max-width:600px){.sheetlike{padding:4px 16px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-top:1px solid var(--line)}.stack tr:first-child{border:0}.stack td{display:flow-root;border:0;padding:3px 0 3px 7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft)}}
+</style>
+<section class="band" id="test"><div class="wrap">
+<h2><span>拿最低權限的帳號，</span><span>把所有 API 敲一遍</span></h2>
+<p class="lead">準備客戶、客服、管理者三個帳號，對每支 API、每個方法都試。規則表寫什麼，結果就該是什麼。</p>
+<div class="row" style="margin-top:24px"><button class="btn main" id="run">執行測試</button><button class="btn" id="rerun" hidden>修補後重測</button></div>
+<div class="sheetlike"><table class="stack"><thead><tr><th>測試</th><th>做法</th><th>預期</th><th>實際</th><th>判定</th></tr></thead><tbody id="tests"></tbody></table></div>
+<p id="sum" aria-live="polite">這是一個虛構系統，/admin 底下的功能剛加上角色檢查。按下執行，看看還有沒有漏。</p>
+</div></section>
+
+<style>
+#standard{background:var(--card)}.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:40px 0 64px}.rate>div{color:var(--soft)}.rate b{display:block;color:var(--ink);font:400 34px/1.35 var(--serif)}.bar{height:6px;border-radius:3px;background:#dedbd6;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:#d9762f}
+#standard .pick{margin:16px 0 0}.core td:first-child b{background:var(--redbg);color:var(--red);padding:4px 8px;border-radius:6px;margin-inline-start:-8px}.note{margin-top:20px;max-width:none;color:var(--soft)}.note b{color:var(--ink)}
+@media(max-width:800px){.rate{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band" id="standard"><div class="wrap">
+<h2><span>OWASP 認為影響嚴重，</span><span>ASVS 從 L1 就要求</span></h2>
+<div class="rate"><div>利用難度<b>容易</b><div class="bar"><i style="width:100%"></i></div></div><div>普遍程度<b>常見</b><div class="bar"><i style="width:66%"></i></div></div><div>偵測難度<b>容易</b><div class="bar"><i style="width:100%"></i></div></div><div>技術影響<b>嚴重</b><div class="bar"><i style="width:100%"></i></div></div></div>
+<h3>OWASP ASVS 5.0 對應要求</h3>
+<div class="pick" id="lv" role="group" aria-label="ASVS 等級"></div>
+<div class="sheetlike"><table class="stack"><thead><tr><th>編號</th><th>等級</th><th>白話說明</th><th>驗收時可以問</th></tr></thead><tbody id="asvs"></tbody></table></div>
+<p class="note"><b>這裡的 L1 至 L3 是 ASVS 的驗證等級，</b>愈高要求愈多，且會包含前一級。它和 API 本身的安全分級是兩回事。</p>
+</div></section>
+
+<style>
+.case{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:48px;margin-top:36px;align-items:start}.case p{font-size:17px}.case p+p{margin-top:16px}.case dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 20px;background:var(--card);border-radius:10px;padding:24px;font-size:15px}.case dt{color:var(--soft)}.case dd{margin:0;font-weight:500}
+@media(max-width:800px){.case{grid-template-columns:minmax(0,1fr);gap:28px}}
+</style>
+<section class="band" id="case"><div class="wrap">
+<h2><span>自己註冊的帳號，</span><span>進得了管理 API</span></h2>
+<div class="case"><div><p>WSO2 API Manager 是管理 API 的閘道。它的系統管理 API 少了一道授權檢查，任何自行註冊的使用者，只要向身分伺服器取得 Token，就能呼叫管理功能。</p>
+<p>這位使用者的身分是真的，Token 也是真的，差別只在「這個功能不該給他用」。這就是 API2 和 API5 的分界。</p>
+<p><b>帶回來看自己的系統：</b>開放註冊的系統，用一個剛註冊的新帳號，把管理 API 全部敲一遍。</p>
+</div>
+<dl><dt>編號</dt><dd>CVE-2026-4052</dd><dt>缺少的檢查</dt><dd>系統 REST API 的授權</dd><dt>攻擊條件</dt><dd>自行註冊的帳號</dd><dt>CVSS</dt><dd>9.8</dd><dt>處置</dt><dd>依原廠公告更新，並評估關閉自行註冊</dd></dl></div>
+</div></section>
+
+<style>
+#check{padding-top:0}#check .stage{padding:64px clamp(12px,5vw,72px)}#check h2{color:#fff;text-align:center;margin:0 auto 32px;text-shadow:0 1px 16px #5a1d1480}#check .win{padding:26px 30px 30px;max-width:980px;margin:auto}#check .lead{margin:0;font-size:16px}
+#list{margin:12px 0 22px;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}#list label{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}#list input{width:22px;height:22px;flex:none;margin:3px 0 0;accent-color:var(--ink)}
+@media(max-width:800px){#list{grid-template-columns:minmax(0,1fr)}#check .stage{padding-block:44px 16px}#check .win{padding:20px 18px}}
+footer{border-top:1px solid var(--line);padding:44px 0 64px;font-size:15px;color:var(--soft)}footer h3{color:var(--ink)}footer ul{margin:12px 0 0;padding-left:1.2em}footer li{margin:5px 0;overflow-wrap:anywhere}
+</style>
+<section class="band" id="check"><div class="wrap"><div class="stage warm">
+<h2><span>上線前，</span><span>把這八件事勾完</span></h2>
+<div class="win"><p class="lead" id="cnt" aria-live="polite"></p><div id="list"></div><button class="btn main" id="copy">複製清單</button></div>
+</div></div></section>
+
+<footer><div class="wrap"><h3>參考來源</h3><ul>
+<li><a href="https://api-security.owasp.org/editions/2023/en/0xa5-broken-function-level-authorization/">OWASP API5:2023 Broken Function Level Authorization</a></li>
+<li><a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x17-V8-Authorization.md">OWASP ASVS 5.0.0 V8 Authorization</a></li>
+<li><a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x13-V4-API-and-Web-Service.md">OWASP ASVS 5.0.0 V4 API and Web Service</a></li>
+<li><a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x22-V13-Configuration.md">OWASP ASVS 5.0.0 V13 Configuration</a></li>
+<li><a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md">OWASP ASVS 5.0.0 V16 Security Logging and Error Handling</a></li>
+<li><a href="https://www.action1.com/vulnerabilities/cve-2026-4052/">CVE-2026-4052 WSO2 API Manager（Action1）</a></li>
+</ul></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const press=(host,i)=>[...host.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+/* 單選按鈕組 */
+const picker=(id,names,fn,start=0)=>{const h=$(id);h.innerHTML=names.map(n=>`<button type="button">${n}</button>`).join('');const go=i=>{press(h,i);fn(i)};h.onclick=e=>{const i=[...h.children].indexOf(e.target.closest('button'));if(i>=0)go(i)};go(start);return go};
+/* 開關組：list 為 [鍵, 標題, 說明] */
+const switches=(id,list,on,fn)=>{const h=$(id);h.innerHTML=list.map(c=>`<button type="button" aria-pressed="false"><i></i><span><b>${c[1]}</b><small>${c[2]}</small></span></button>`).join('');const draw=()=>{list.forEach((c,i)=>h.children[i].setAttribute('aria-pressed',!!on[c[0]]));fn()};h.onclick=e=>{const i=[...h.children].indexOf(e.target.closest('button'));if(i<0)return;on[list[i][0]]=!on[list[i][0]];draw()};draw();return draw};
+{const o=document.querySelector('nav ol'),c=o.querySelector('[aria-current]');o.scrollLeft=c.offsetLeft-o.offsetLeft-20}
+
+/* 本頁內容：做法、範例、測試、標準、清單 */
+const D={
+ "name": "API5:2023 功能層級授權失效",
+ "key": "api5-check",
+ "fix": [
+  [
+   "管理功能用很難猜的網址",
+   0,
+   "@app.delete(\"/api/v1/x9f2-internal/users/{id}\")\ndef delete_user(id): ...",
+   "網址會出現在前端程式、文件、日誌和瀏覽紀錄裡。藏起來不等於有管制，被找到就全開。"
+  ],
+  [
+   "一般使用者看不到管理選單",
+   0,
+   "if (user.role === \"admin\") {\n  showAdminMenu();\n}",
+   "只是看不到按鈕，API 還在那裡。攻擊者直接送請求，不需要按鈕。"
+  ],
+  [
+   "網址有 /admin 才檢查角色",
+   0,
+   "if path.startswith(\"/api/v1/admin\"):\n    require_role(\"admin\")",
+   "OWASP 特別提醒：不要用網址判斷是不是管理功能。/users/export_all、/invites/new 沒有 admin 字樣，就全漏了。"
+  ],
+  [
+   "預設拒絕，每支 API 宣告權限",
+   1,
+   "@app.delete(\"/api/v1/admin/users/{id}\")\n@requires(\"users:delete\")\ndef delete_user(id): ...\n\n# 沒有宣告權限的 API，啟動時就報錯",
+   "夠。每個功能都要明確寫出需要什麼權限，忘了寫就不能用。新功能預設是關的，不是開的。"
+  ],
+  [
+   "App 讀 Token 裡的角色來決定",
+   0,
+   "const { role } = decodeJwt(token);\nif (role !== \"admin\") return;\nawait api.delete(`/users/${id}`);",
+   "檢查寫在使用者的裝置上，等於沒檢查。ASVS 8.3.1 要求授權在可信任的服務層執行。"
+  ]
+ ],
+ "codes": {
+  "Java": "@Bean\nSecurityFilterChain api(HttpSecurity http) throws Exception {\n    return http\n        .authorizeHttpRequests(a -> a\n            .requestMatchers(HttpMethod.GET, \"/api/v1/customers/me\").hasAuthority(\"SCOPE_customer.read\")\n            .requestMatchers(HttpMethod.POST, \"/api/v1/transfers\").hasAuthority(\"SCOPE_transfer.create\")\n            .requestMatchers(HttpMethod.GET, \"/api/v1/users/export_all\").hasRole(\"ADMIN\")\n            .requestMatchers(\"/api/v1/admin/**\").hasRole(\"ADMIN\")\n            .anyRequest().denyAll())                 // 沒列到的一律拒絕\n        .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))\n        .build();\n}",
+  "Python": "def requires(permission: str):\n    def check(token: Token = Depends(verify_token)):\n        if not policy.allows(token.sub, permission):     # 權限查後端，不只看 Token 內容\n            audit.denied(token.sub, permission)\n            raise HTTPException(status_code=403, detail=\"forbidden\")\n        return token\n    check.permission = permission\n    return Depends(check)\n\n@app.delete(\"/api/v1/admin/users/{user_id}\", dependencies=[requires(\"users:delete\")])\ndef delete_user(user_id: str):\n    users.delete(user_id)",
+  "自動測試": "ROLES = [\"customer\", \"support\", \"admin\"]\nMATRIX = {                                          # 授權規則表，改這裡就改測試\n    (\"GET\", \"/api/v1/customers/me\"):        {\"customer\", \"support\", \"admin\"},\n    (\"GET\", \"/api/v1/users/export_all\"):    {\"admin\"},\n    (\"DELETE\", \"/api/v1/admin/users/12345\"): {\"admin\"},\n}\n\n@pytest.mark.parametrize(\"role\", ROLES)\n@pytest.mark.parametrize(\"route\", MATRIX)\ndef test_function_access(client, role, route):\n    method, path = route\n    status = client.request(method, path, headers=auth(role)).status_code\n    assert (status != 403) == (role in MATRIX[route])"
+ },
+ "tests": [
+  [
+   "客戶呼叫管理清單",
+   "GET /admin/users/all",
+   "403",
+   "200",
+   0
+  ],
+  [
+   "客戶刪使用者",
+   "DELETE /admin/users/12345",
+   "403",
+   "200",
+   0
+  ],
+  [
+   "網址沒有 admin 的管理功能",
+   "GET /users/export_all",
+   "403",
+   "200",
+   1
+  ],
+  [
+   "換方法",
+   "同網址 GET 改成 PUT",
+   "403 或 405",
+   "200",
+   1
+  ],
+  [
+   "客服做主管的事",
+   "PUT /limits/889/approve",
+   "403",
+   "200",
+   0
+  ],
+  [
+   "替自己開權限",
+   "POST /invites/new，role: admin",
+   "403",
+   "邀請已建立",
+   0
+  ],
+  [
+   "換舊版本",
+   "/v0/admin/users/all",
+   "403 或 404",
+   "200",
+   1
+  ],
+  [
+   "沒登入",
+   "拿掉 Token",
+   "401",
+   "200",
+   0
+  ]
+ ],
+ "sumBad": "/admin 守住了，但不在 /admin 底下的功能、其他方法和舊版都漏了。用網址猜權限，一定會漏。",
+ "sumOk": "八項都通過。把規則表寫成自動測試，新增 API 沒登記就讓建置失敗。",
+ "asvs": [
+  [
+   "8.2.1",
+   1,
+   "功能層級的存取，只給有明確權限的人。",
+   "客戶帳號呼叫得到管理功能嗎？",
+   1
+  ],
+  [
+   "8.1.1",
+   1,
+   "把「誰能用什麼功能」寫成文件。",
+   "有角色與功能的對照表嗎？"
+  ],
+  [
+   "8.3.1",
+   1,
+   "授權在可信任的服務層執行，不能靠前端。",
+   "把前端拿掉，還擋得住嗎？"
+  ],
+  [
+   "3.5.3",
+   1,
+   "敏感功能要用 POST、PUT、PATCH、DELETE，不用 GET。",
+   "有沒有用 GET 就能改資料的 API？"
+  ],
+  [
+   "16.3.2",
+   2,
+   "授權失敗要留下紀錄。",
+   "有人一直敲管理功能，看得出來嗎？"
+  ],
+  [
+   "13.4.5",
+   2,
+   "不要對外公開內部 API 文件與監控端點。",
+   "API 文件誰看得到？"
+  ],
+  [
+   "4.1.4",
+   3,
+   "只允許明確支援的 HTTP 方法，其餘封鎖。",
+   "對每支 API 送 DELETE，會怎樣？"
+  ],
+  [
+   "8.3.3",
+   3,
+   "依最初發起人的權限判斷，不是依中間服務的權限。",
+   "服務代客戶呼叫時，看的是誰的權限？"
+  ],
+  [
+   "8.4.2",
+   3,
+   "管理介面要有多層防護，不能只靠網路位置。",
+   "連上內網就進得了管理介面嗎？"
+  ]
+ ],
+ "checks": [
+  "已盤點所有管理、匯出、核准、刪除類功能",
+  "有角色與功能的對照表，並有人負責維護",
+  "預設拒絕，沒有宣告權限的 API 不能上線",
+  "授權檢查在後端，而且集中在同一個模組",
+  "同一網址的每個 HTTP 方法分開授權",
+  "不靠網址裡有沒有 admin 來判斷",
+  "用最低權限帳號測過每支 API 與舊版",
+  "授權失敗有紀錄，連續嘗試會告警"
+ ]
+};
+
+/* 門：need 為允許的身分，0 客戶、1 客服、2 管理者；adm 代表網址含 /admin */
+const DR=[['查自己的資料','GET','/customers/me',[0,1,2],0],['送出轉帳','POST','/transfers',[0],0],['查客戶基本資料','GET','/support/customers',[1,2],0],['匯出全部使用者','GET','/users/export_all',[2],0],['列出全部使用者','GET','/admin/users/all',[2],1],['刪除使用者','DELETE','/admin/users/12345',[2],1],['發管理員邀請','POST','/invites/new',[2],0],['核准調高限額','PUT','/limits/889/approve',[2],0]];
+const CD=[['一般客戶','role=customer'],['客服人員','role=support'],['管理者','role=admin']];
+let c=0,p=0,last=5;
+const opens=d=>p===0?true:p===1?(!d[4]||d[3].includes(c)):d[3].includes(c),wrong=d=>opens(d)&&!d[3].includes(c);
+const draw=()=>{$('cn').textContent=CD[c][0];$('cr').textContent=CD[c][1];
+  $('doors').innerHTML=DR.map((d,i)=>`<button type="button" data-i="${i}" class="${wrong(d)?'in1':opens(d)?'ok1':'no1'}"><b>${d[0]}<em>${wrong(d)?'不該開':opens(d)?'可進':'擋下'}</em></b><code>${d[1]} ${d[2]}</code></button>`).join('');
+  const n=DR.filter(wrong).length;$('tally').textContent=n?`${n} 扇門不該開卻開了`:'每扇門都照身分管制';$('tally').className='tally '+(n?'bad':'good');
+  const d=DR[last],w=wrong(d),o=opens(d);
+  $('say').textContent=w?`「${d[0]}」開了。後端只知道你登入過，不知道${CD[c][0]}不能用這個功能。${p===1?'這支 API 的網址裡沒有 admin，所以漏掉了。':''}`:o?`「${d[0]}」本來就是${CD[c][0]}可以用的功能。`:`「${d[0]}」擋下。沒有明確授權給${CD[c][0]}，預設就是拒絕。`;
+  $('resp').textContent=`${d[1]} /api/v1${d[2]}\nAuthorization: Bearer <${['normal-user','support','admin'][c]}-token>\n\n`+(o?'HTTP/1.1 200 OK':`HTTP/1.1 403 Forbidden\n{ "error": "forbidden" }\n\n後端稽核日誌（使用者看不到）\nAUTHZ_DENIED ${CD[c][1]} ${d[1]} ${d[2]}`)};
+$('doors').onclick=e=>{const b=e.target.closest('button');if(b){last=+b.dataset.i;draw();$('doors').children[last].focus()}};
+picker('cards',CD.map(x=>x[0]),i=>{c=i;draw()});picker('pol',['只看有沒有登入','網址有 /admin 才查角色','預設拒絕，逐一授權'],i=>{p=i;draw()});
+
+/* 分類練習：0 BOLA、1 BOPLA、2 BFLA */
+const Q=[['A 把帳號 100001 改成 100002，看到別人的交易。',0,'查交易的功能 A 本來就能用，錯在換了別人的那一筆。'],['一般客戶呼叫 DELETE /admin/users/12345 成功。',2,'刪除使用者這個功能，客戶根本不該能用。'],['客戶更新自己的資料時，多送一個 transaction_limit 就生效了。',1,'資料是自己的，功能也能用，錯在那個欄位不能改。'],['合作夥伴查客戶姓名，回應裡多了身分證字號。',1,'該回的資料給了，但多給了不該看的欄位。'],['客服知道網址後，直接呼叫「核准限額」成功。',2,'核准是主管的功能，客服沒有這個權限。'],['客服能查客戶資料，卻查到不屬於自己轄區的客戶。',0,'功能可以用，但這一筆不在授權範圍內。']],QN=['哪一筆：BOLA','哪個欄位：BOPLA','哪個功能：BFLA'];
+const got=new Set();$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${q[0]}</p><div><div class="row">${QN.map((n,j)=>`<button type="button" data-q="${i}" data-j="${j}">${n}</button>`).join('')}</div><p id="qa${i}" aria-live="polite"></p></div></div>`).join('');
+$('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.q,ok=+b.dataset.j===Q[i][1];b.classList.add(ok?'y':'n');if(ok){got.add(i);$('qa'+i).textContent='對。'+Q[i][2]}else if(!got.has(i))$('qa'+i).textContent='不是。想想看：功能能用嗎？資料是他的嗎？欄位能碰嗎？';$('score').textContent=got.size===6?'答對 6 / 6。先問功能，再問哪一筆，最後問欄位。':`答對 ${got.size} / 6`};
+
+/* 做法判斷 */
+{let cur=0;const done={},F=D.fix;
+const opts=()=>{$('opts').innerHTML=F.map((f,i)=>`<button type="button" aria-pressed="${i===cur}"><span>${f[0]}</span><i class="${f[1]?'good':'bad'}">${i in done?(f[1]?'夠':'不夠'):''}</i></button>`).join('')};
+const sheet=()=>{const f=F[cur],r=done[cur];$('sheet').innerHTML=`<h3>${f[0]}</h3><pre class="code">${esc(f[2])}</pre>`+(r===undefined?`<div class="ask"><span>這樣夠嗎？</span><button type="button" data-a="1">夠</button><button type="button" data-a="0">不夠</button></div>`:`<div class="ans"><span class="stamp hit ${f[1]?'good':'bad'}">${f[1]?'足夠':'不夠'}</span><p><b>${r===f[1]?'你判斷對了。':'再想一下。'}</b>${f[3]}</p></div>`)};
+$('opts').onclick=e=>{const i=[...$('opts').children].indexOf(e.target.closest('button'));if(i<0)return;cur=i;opts();$('opts').children[i].focus();sheet()};
+$('sheet').onclick=e=>{const v=e.target.dataset.a;if(v===undefined)return;done[cur]=+v;opts();sheet()};opts();sheet()}
+picker('lang',Object.keys(D.codes),i=>{$('codeb').textContent=Object.values(D.codes)[i]});
+
+/* 測試：第 5 欄 1 代表修補前會失敗 */
+{const T=D.tests;let tr=0;
+const rows=(n,fixed)=>{$('tests').innerHTML=T.map((t,i)=>{const o=i<n,leak=t[4]&&!fixed;return `<tr><td data-l="測試"><b>${t[0]}</b></td><td data-l="做法">${t[1]}</td><td data-l="預期">${t[2]}</td><td data-l="實際">${o?(leak?`<b class="bad">${t[3]}</b>`:t[2]):'未測'}</td><td data-l="判定">${o?(leak?'<b class="bad">有漏洞</b>':'<b class="good">通過</b>'):'－'}</td></tr>`}).join('')};
+const go=fixed=>{const me=++tr;let n=0;$('sum').textContent='測試中…';const s=()=>{if(me!==tr)return;rows(++n,fixed);if(n<T.length)return setTimeout(s,calm?0:220);$('sum').textContent=fixed?D.sumOk:D.sumBad;$('rerun').hidden=fixed;$('run').textContent='從頭再測'};s()};
+$('run').onclick=()=>go(false);$('rerun').onclick=()=>go(true);rows(0)}
+
+/* ASVS 對照 */
+picker('lv',['L1 就要做','做到 L2','做到 L3'],i=>{$('asvs').innerHTML=D.asvs.filter(x=>x[1]<=i+1).map(x=>`<tr class="${x[4]?'core':''}"><td data-l="編號"><b>${x[0]}</b></td><td data-l="等級">L${x[1]}</td><td data-l="白話說明">${x[2]}</td><td data-l="可以問">${x[3]}</td></tr>`).join('')},2);
+
+/* 檢核清單 */
+{const K=D.checks;let ck=[];try{ck=JSON.parse(localStorage.getItem(D.key))||[]}catch(e){}
+$('list').innerHTML=K.map((k,i)=>`<label><input type="checkbox" id="k${i}" ${ck.includes(i)?'checked':''}><span>${k}</span></label>`).join('');
+const cnt=()=>{const y=K.map((_,i)=>i).filter(i=>$('k'+i).checked);$('cnt').textContent=y.length===K.length?'八項都完成，可以送審了。':`已完成 ${y.length} 項，還有 ${K.length-y.length} 項。`;return y};
+$('list').onchange=()=>{const y=cnt();try{localStorage.setItem(D.key,JSON.stringify(y))}catch(e){}};cnt();
+$('copy').onclick=async()=>{const t=D.name+' 上線檢核\n'+K.map((k,i)=>`[${$('k'+i).checked?'x':' '}] ${k}`).join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='已複製清單'}catch(e){$('copy').textContent='無法複製，請手動選取'}setTimeout(()=>$('copy').textContent='複製清單',2000)}}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API7 伺服器端請求偽造（SSRF）互動教學</title>
+<meta name="description" content="以請助理代領文件比喻說明 OWASP API7:2023 SSRF 的互動教學頁，繁體中文。讀者可以選擇不同網址看伺服器連去哪裡、開關四道防護、練習看穿偽裝網址、判斷做法夠不夠，並對照 OWASP ASVS 5.0 與上線檢核清單。白底、細襯線大標，操作視窗浮在天空色柔焦漸層上。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fff;--ink:#29251e;--soft:#625e57;--line:#e5e5e5;--card:#f7f6f6;--night:#28241e;--night2:#38342d;--red:#b3261e;--redbg:#fbe7e4;--ok:#1d6b43;--okbg:#e4f2ea;
+--serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--mono:ui-monospace,Menlo,Consolas,"Noto Sans TC",monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{color-scheme:light;margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;text-wrap:balance}h1{font-size:clamp(34px,4.6vw,56px);line-height:1.2;letter-spacing:-.02em}h2{font-size:clamp(29px,3.7vw,46px);line-height:1.25;letter-spacing:-.02em;max-width:20em}h2 span{display:inline-block}h3{font-size:22px;line-height:1.4;letter-spacing:-.01em}
+p{margin:0;max-width:42em}code,pre{font-family:var(--mono);font-size:.92em}code{overflow-wrap:anywhere}pre{margin:0;overflow-x:auto;line-height:1.65}a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:8px}:focus-visible{outline:3px solid #2f86dd;outline-offset:2px}
+.wrap{max-width:1200px;margin:auto;padding:0 20px}.band{padding:104px 0}.lead{margin-top:18px;font-size:18px;color:var(--soft)}
+.btn{border:1px solid #d3d0ca;background:#fff;padding:6px 18px;font-weight:500}.btn:hover{background:var(--card)}.btn.main{background:var(--ink);border-color:var(--ink);color:#fff}.btn.main:hover{background:#45403a}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.win{background:#fff;border-radius:14px;box-shadow:0 0 0 6px #ffffff73,0 24px 60px -20px #1c2a1c66}
+.stage{position:relative;border-radius:12px;overflow:hidden;isolation:isolate}
+.stage::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#ffffff8c 1.1px,transparent 1.6px) 0 0/9px 9px;-webkit-mask:linear-gradient(200deg,transparent 30%,#000);mask:linear-gradient(200deg,transparent 30%,#000)}
+.sky{background:radial-gradient(50% 42% at 8% 92%,#e9b04d,transparent),radial-gradient(46% 60% at 96% 88%,#4f8f4a,transparent),radial-gradient(60% 46% at 50% 104%,#a9c76a,transparent),radial-gradient(40% 40% at 82% 22%,#d9f1fb,transparent),linear-gradient(#8bd6fb,#a9dff5 45%,#9cc4a0)}
+.dusk{background:radial-gradient(50% 60% at 92% 10%,#2f6f8f,transparent),radial-gradient(60% 60% at 6% 96%,#e08a3c,transparent),radial-gradient(50% 50% at 62% 100%,#b8453a,transparent),linear-gradient(120deg,#8fd3e6,#e7c27a)}
+.warm{background:radial-gradient(46% 70% at 30% 78%,#b9524a,transparent),radial-gradient(44% 70% at 78% 92%,#a8432c,transparent),radial-gradient(50% 50% at 46% 8%,#cf9a33,transparent),linear-gradient(110deg,#7dbfb0,#d99a5c 50%,#7dbfb0)}
+.stamp{display:inline-block;font:700 15px/1 "Noto Sans TC","PingFang TC",sans-serif;padding:8px 12px;border-radius:6px;background:var(--redbg);color:var(--red)}.stamp.good{background:var(--okbg)}
+.bad{color:var(--red)}.good{color:var(--ok)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}.hit{animation:pop .2s ease-out}
+@media(max-width:600px){.band{padding:68px 0}.lead{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{border-bottom:1px solid var(--line)}nav ol{list-style:none;margin:0;padding:10px 0;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:0 14px;font-size:14px}
+nav a,nav span{display:block;padding:5px 10px;margin-inline-start:-10px;color:#77736c;white-space:nowrap;border-radius:7px}nav a{color:var(--ink);text-decoration:none}nav a:hover{background:var(--card)}nav a[aria-current]{background:var(--ink);color:#fff;font-weight:500}
+@media(max-width:1100px){nav ol{display:flex;justify-content:start;gap:12px;overflow-x:auto;scrollbar-width:none;padding-inline-start:10px}nav li{flex:none}nav a,nav span{padding:10px}}
+</style>
+<nav aria-label="API 安全十大風險"><div class="wrap"><ol>
+<li><a href="API1-BOLA.html">API1 物件層級授權失效</a></li>
+<li><a href="API2-Broken-Authentication.html">API2 身分驗證失效</a></li>
+<li><a href="API3-BOPLA.html">API3 物件屬性層級授權失效</a></li>
+<li><a href="API4-Resource-Consumption.html">API4 未受限制的資源消耗</a></li>
+<li><a href="API5-BFLA.html">API5 功能層級授權失效</a></li>
+<li><a href="API6-Sensitive-Business-Flows.html">API6 未受限制存取敏感業務流程</a></li>
+<li><a href="#try" aria-current="page">API7 伺服器端請求偽造</a></li>
+<li><a href="API8-Security-Misconfiguration.html">API8 安全組態錯誤</a></li>
+<li><a href="API9-Improper-Inventory.html">API9 不當的資產清冊管理</a></li>
+<li><a href="API10-Unsafe-Consumption.html">API10 不安全使用 API</a></li>
+</ol></div></nav>
+
+<style>
+#try{padding:64px 0 0;text-align:center}#try .lead{margin-inline:auto;max-width:37em}
+#try .stage{margin-top:44px;padding:36px clamp(10px,4vw,56px) 44px;text-align:start}
+.lab{display:grid;grid-template:"f v" auto "r v" 1fr/minmax(0,5fr) minmax(0,7fr)}
+.slip{grid-area:f;padding:22px 24px;position:relative}.slip h2{font-size:22px}.slip dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 16px;font-size:15px}.slip dt{color:var(--soft)}.slip dd{margin:0}
+.url{margin:14px 0;padding:10px 14px;border-radius:8px;background:var(--card);font-family:var(--mono);font-size:14px;line-height:2.6}
+.url input{width:6.6em;font:700 17px var(--mono);height:44px;padding:0 9px;border:1px solid #b9b5ad;border-radius:7px;background:#fff;color:var(--ink)}
+#stamp{position:absolute;right:22px;top:22px}
+.side{grid-area:v;border-inline-start:1px solid var(--line);padding:22px 24px}
+.mode{display:flex;gap:4px;background:#f1f0ef;padding:4px;border-radius:10px;margin-bottom:14px}.mode button{flex:1;border:0;background:none;padding:6px 8px;font-weight:500;font-size:15px;color:var(--soft)}.mode button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0000002b}
+.vault{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.box{position:relative;aspect-ratio:6/5;border:1px solid var(--line);padding:0;background:var(--okbg);color:var(--ok);perspective:500px;overflow:hidden;text-align:center}
+.in{position:absolute;inset:0;display:grid;place-content:center;line-height:1.4;font-size:14px}.in b{font-size:clamp(13px,1.5vw,18px)}.leak .in{background:var(--redbg);color:var(--red)}.leak{border-color:#e9b3ad}
+.door{position:absolute;inset:0;background:linear-gradient(#fbfbfa,#efeeec);color:var(--ink);transform-origin:left;transition:transform .35s;display:grid;place-content:center;justify-items:center;gap:8px}.box:hover .door{background:#fff}
+.open .door{transform:rotateY(-104deg)}.plate{font:700 clamp(13px,1.4vw,16px)/1 var(--mono)}
+.key{width:10px;height:10px;border-radius:50%;background:#8f8a81;position:relative}.key::after{content:"";position:absolute;left:3.5px;top:7px;width:3px;height:10px;background:#8f8a81}
+.no .door{background:#e9e7e4;color:var(--soft)}.no .key,.mine .key{display:none}.tag{font-size:14px;font-weight:500;line-height:1}.mine .tag{color:#1c65ad}
+.say{margin-top:16px;min-height:3.4em;font-weight:500}.resp{grid-area:r;margin:0 24px 24px;border-radius:8px;background:var(--night);color:#f3f1ed;padding:14px 16px;min-height:182px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fine{font-size:14px;color:var(--soft);margin:14px auto 0}
+@media(max-width:900px){#try{padding-top:44px}.lab{grid-template:"f" "v" "r"/minmax(0,1fr)}.side{border:0;border-top:1px solid var(--line);padding:18px 16px}.slip{padding:20px 16px}.resp{margin:0 16px 16px}#try .stage{padding-block:16px 20px}}
+@media(max-width:480px){.mode button{font-size:14px;padding:6px 2px}.vault{gap:5px}.door{gap:6px}.in{font-size:13px}}
+</style>
+<style>
+.panel{grid-area:f;padding:24px}.panel h2,.side h3{font-size:22px;margin-bottom:10px}.panel h2{line-height:1.4}.small{font-size:14px;color:var(--soft)}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chk button{display:flex;gap:12px;align-items:center;text-align:start;border:1px solid var(--line);background:#fff;padding:9px 12px;line-height:1.4}.chk button:hover{background:var(--card)}
+.chk i{flex:none;width:36px;height:20px;border-radius:10px;background:#c9c5bd;position:relative;transition:background .15s}.chk i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}.chk [aria-pressed=true] i{background:var(--ok)}.chk [aria-pressed=true] i::after{transform:translateX(16px)}
+.chk b{display:block;font-weight:500}.chk small{font-size:13px;color:var(--soft)}
+.tally{margin:18px 0 10px;font-weight:700}.say{min-height:5em}
+.tix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tix button{border:1px solid var(--line);background:#fff;padding:10px 6px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}.tix b{display:block}.in1{background:var(--redbg)!important;border-color:#e9b3ad!important}.ok1{background:var(--okbg)!important;border-color:#a9d3bb!important}.no1{background:#f1f0ef!important;color:var(--soft)}.tix [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.more{padding-top:0!important}.simu{border:1px solid var(--line);border-radius:12px;margin-top:32px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.ctl{padding:24px}.ctl .col{margin:10px 0 24px}.ctl .col:last-child{margin-bottom:0}.out{padding:24px;border-inline-start:1px solid var(--line);background:var(--card);border-radius:0 12px 12px 0}
+.col{display:grid;gap:6px}.col button{border:1px solid #d3d0ca;background:#fff;padding:7px 14px;text-align:start;font-size:15px;line-height:1.5}.col button:hover{background:var(--card)}.col button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:7px;margin:16px 0}.dots i{aspect-ratio:1;border-radius:50%;background:#8f8a81}.dots .stop{background:none;box-shadow:inset 0 0 0 1.5px #c4bfb6}.dots .hit1{background:var(--red)}.dots .me{background:#2f86dd}.dots .okd{background:#5aa37c}
+.key2{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft)}.key2 span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:7px;background:#8f8a81}.key2 .k2::before{background:none;box-shadow:inset 0 0 0 1.5px #a9a49b}.key2 .k3::before{background:var(--red)}.key2 .k4::before{background:#2f86dd}.key2 .k5::before{background:#5aa37c}
+.big{font:400 30px/1.35 var(--serif)}.txt{margin-top:14px;min-height:5em}
+label.rng{display:block;margin-bottom:20px;font-weight:500}label.rng output{float:inline-end;font:700 16px var(--mono)}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+.quiz{border:1px solid var(--line);border-radius:12px;padding:0 24px;margin-top:14px}.q{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:12px 32px;padding:18px 0;border-top:1px solid var(--line);align-items:center}.q:first-child{border:0}.q .row{gap:8px}.q button{border:1px solid #d3d0ca;background:#fff;padding:5px 14px;font-size:15px}.q button:hover{background:var(--card)}.q button.y{background:var(--okbg);border-color:#a9d3bb;color:var(--ok);font-weight:700}.q button.n{background:var(--redbg);border-color:#e9b3ad;color:var(--red);text-decoration:line-through}.q p+p,.q .row+p{margin-top:8px;font-size:15px}.score{margin-top:24px;font-weight:700}
+.case+.case{margin-top:72px;padding-top:56px;border-top:1px solid var(--line)}.case h3{font-size:26px;margin-bottom:14px}.case h3 span{display:inline-block}
+@media(max-width:900px){.panel{padding:20px 16px}}
+@media(max-width:800px){.simu{grid-template-columns:minmax(0,1fr)}.ctl,.out{padding:18px 16px}.out{border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px}.dots{gap:5px}.q{grid-template-columns:minmax(0,1fr)}.quiz{padding:0 16px}}
+@media(max-width:480px){.chk{gap:6px}.chk button{padding:8px;gap:8px}.tix{gap:6px}}
+@media(max-width:600px){.stack td{overflow-wrap:anywhere}}
+.map{display:grid;gap:8px;margin-top:4px}.map div{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:#fff}.map div::before{content:"";height:2px;background:var(--line)}.map .go::before{height:4px;background:var(--red)}.map .gok::before{height:4px;background:var(--ok)}.map small{color:var(--soft);font-size:13px}.map b{font-weight:500;display:block;line-height:1.45}.map em{font-style:normal;font-weight:700}.zone{font-size:14px;color:var(--soft);margin-top:8px}
+.col button code{display:block;font-size:13px;overflow-wrap:anywhere}
+</style>
+<header id="try"><div class="wrap">
+<h1>請助理代領文件，<br>他卻走進了機房</h1>
+<p class="lead">這就是 SSRF（伺服器端請求偽造）：你進不去內網，但伺服器進得去。只要 API 會「幫你抓某個網址」，你就能借它的腳走進去。選一個網址交給它，看它連到哪裡。</p>
+<div class="stage sky"><div class="win lab">
+<div class="panel"><h2>請伺服器抓這個網址</h2><div class="col" id="urls" role="group" aria-label="網址"></div></div>
+<div class="side"><h3>伺服器出門前要檢查什麼</h3><div class="chk" id="ck" role="group" aria-label="防護"></div>
+<p class="tally" id="tally" aria-live="polite"></p><div class="map" id="map"></div><p class="say" id="say" aria-live="polite"></p></div>
+<pre class="resp" id="resp"></pre>
+</div></div>
+<p class="fine">模擬環境，網址與位址都是示範用途，不會送出任何真實請求。</p>
+</div></header>
+
+<style>
+#harm{padding:72px 0 0}#harm .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#harm .wrap>div{background:var(--card);border-radius:10px;padding:22px 22px 26px}#harm p{font-size:15px;color:var(--soft);margin-top:10px}
+@media(max-width:900px){#harm .wrap{grid-template-columns:1fr 1fr}}@media(max-width:480px){#harm .wrap{grid-template-columns:1fr}}
+</style>
+<section id="harm" aria-label="可能影響"><div class="wrap">
+<div><h3>雲端金鑰外流</h3><p>中繼資料服務可能回傳這台主機的存取憑證。</p></div>
+<div><h3>內部系統被摸清楚</h3><p>從回應時間就能猜出哪些主機和連接埠開著。</p></div>
+<div><h3>管理介面被操作</h3><p>很多內部服務以為「連得到我的都是自己人」。</p></div>
+<div><h3>一路打到主機權限</h3><p>串上其他弱點，可能變成完全控制。</p></div>
+</div></section>
+
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 20px}.pick button{border:1px solid #d3d0ca;background:#fff;padding:6px 14px;text-align:start;font-size:15px}.pick button:hover{background:var(--card)}.pick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.9fr);gap:12px}
+.gate{padding:22px;background:var(--card);border-radius:10px;display:flex;flex-direction:column}.gate p{font-size:15px;margin-top:8px;color:var(--soft)}.gate strong{order:-1;align-self:start;margin-bottom:26px;font-size:14px;line-height:1;padding:7px 10px;border-radius:6px;background:#eae8e5;color:var(--soft)}
+.gate.pass strong{background:var(--okbg);color:var(--ok)}.gate.stop{background:var(--redbg)}.gate.stop strong{background:var(--red);color:#fff}.gate.stop p{color:var(--ink)}.gate.skip h3{color:#77736c}
+.end{padding:22px;background:var(--night);color:#fff;border-radius:10px}.end b{display:block;font:400 52px/1.3 var(--serif)}
+.why{margin-top:22px;font-size:18px}
+@media(max-width:900px){.gates{grid-template-columns:minmax(0,1fr)}.gate strong{margin-bottom:12px}}
+</style>
+<section class="band" id="mask"><div class="wrap">
+<h2><span>網址會偽裝，</span><span>用眼睛看不準</span></h2>
+<p class="lead">程式用「字串裡有沒有 partner.example」來判斷，就會被騙。猜猜看，這些網址真正會連到哪裡？</p>
+<p class="score" id="score" aria-live="polite">答對 0 / 6</p><div class="quiz" id="quiz"></div>
+</div></section>
+
+<style>
+#fix{background:var(--night);color:#fff}#fix .lead,#fix .best>p,.keys p{color:#c9c5bd}.fix{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:12px;margin-top:40px}
+.opts{display:grid;gap:8px}.opts button{border:0;background:#302c25;color:#c9c5bd;padding:12px 18px;text-align:start;display:flex;justify-content:space-between;align-items:center;gap:10px;font:400 19px/1.4 var(--serif)}.opts button:hover{background:var(--night2)}.opts button[aria-pressed=true]{background:#48433b;color:#fff}
+.opts i{flex:none;font:700 14px/1 "Noto Sans TC","PingFang TC",sans-serif}.opts .bad{color:#ffb0a7}.opts .good{color:#95dbb3}
+.fix .stage{display:grid;align-items:center;padding:36px clamp(12px,4vw,48px);min-height:430px}.sheet{padding:24px;color:var(--ink)}
+.code{background:#1b1813;color:#f3f1ed;border-radius:8px;padding:16px 18px;margin-top:14px;font-size:14px}.sheet .code{background:var(--card);color:var(--ink)}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}.ask button{border:1px solid #d3d0ca;background:#fff;padding:6px 20px;font-weight:500}.ask button:hover{background:var(--card)}.ans{display:flex;gap:18px;align-items:start;margin-top:18px}.ans .stamp{flex:none}
+.best{margin-top:80px}.best .pick{margin:20px 0 0}.best .pick button{background:none;border-color:#6b655b}.best .pick button:hover{background:var(--night2)}.best .pick button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px}.keys p{font-size:15px;margin-top:6px}
+@media(max-width:900px){.fix,.keys{grid-template-columns:minmax(0,1fr)}.fix .stage{padding-block:16px;min-height:0}.sheet{padding:18px}.ans{flex-direction:column}}
+</style>
+<section class="band" id="fix"><div class="wrap">
+<h2><span>同事提了五種做法，</span><span>哪一種真的夠？</span></h2>
+<p class="lead">先選一個提案，判斷夠不夠，再看答案。</p>
+<div class="fix"><div class="opts" id="opts" role="group" aria-label="做法提案"></div><div class="stage dusk"><div class="win sheet" id="sheet" aria-live="polite"></div></div></div>
+<div class="best"><h3>可以照著寫的版本</h3><p>三層一起做：程式檢查目的地、網路限制出口、雲端關掉舊版中繼資料服務。</p>
+<div class="pick" id="lang" role="group" aria-label="範例"></div><pre class="code" id="codeb"></pre>
+<div class="keys"><div><h3>先問：非抓網址不可嗎</h3><p>改成讓使用者上傳檔案，這個風險就不存在了。</p></div><div><h3>代抓的服務要隔離</h3><p>放在獨立網段，權限最小，被騙了也碰不到核心。</p></div><div><h3>內部服務也要驗身分</h3><p>不要因為「來自內網」就相信對方。</p></div></div></div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse}th{white-space:nowrap;text-align:start;font-weight:500;color:var(--soft);font-size:15px;padding:12px 16px 12px 0}td{border-top:1px solid var(--line);padding:14px 16px 14px 0;vertical-align:top}td b{white-space:nowrap}
+.sheetlike{border:1px solid var(--line);border-radius:12px;padding:4px 24px;margin-top:20px;background:#fff}#sum{margin-top:20px;font-size:18px;min-height:3.4em}
+@media(max-width:600px){.sheetlike{padding:4px 16px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-top:1px solid var(--line)}.stack tr:first-child{border:0}.stack td{display:flow-root;border:0;padding:3px 0 3px 7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft)}}
+</style>
+<section class="band" id="test"><div class="wrap">
+<h2><span>給它各種壞網址，</span><span>看它會不會真的連出去</span></h2>
+<p class="lead">不要只看 API 回應。在測試環境架一台接收端，確認「沒有收到連線」，才算真的擋下。</p>
+<div class="row" style="margin-top:24px"><button class="btn main" id="run">執行測試</button><button class="btn" id="rerun" hidden>修補後重測</button></div>
+<div class="sheetlike"><table class="stack"><thead><tr><th>測試</th><th>做法</th><th>預期</th><th>實際</th><th>判定</th></tr></thead><tbody id="tests"></tbody></table></div>
+<p id="sum" aria-live="polite">這是一個虛構系統，已經有網域清單，也擋掉常見的內部位址。按下執行，看看還有沒有漏。</p>
+</div></section>
+
+<style>
+#standard{background:var(--card)}.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:40px 0 64px}.rate>div{color:var(--soft)}.rate b{display:block;color:var(--ink);font:400 34px/1.35 var(--serif)}.bar{height:6px;border-radius:3px;background:#dedbd6;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:#d9762f}
+#standard .pick{margin:16px 0 0}.core td:first-child b{background:var(--redbg);color:var(--red);padding:4px 8px;border-radius:6px;margin-inline-start:-8px}.note{margin-top:20px;max-width:none;color:var(--soft)}.note b{color:var(--ink)}
+@media(max-width:800px){.rate{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band" id="standard"><div class="wrap">
+<h2><span>OWASP 2023 年新增這一項，</span><span>ASVS 從程式與網路兩邊驗</span></h2>
+<div class="rate"><div>利用難度<b>容易</b><div class="bar"><i style="width:100%"></i></div></div><div>普遍程度<b>常見</b><div class="bar"><i style="width:66%"></i></div></div><div>偵測難度<b>容易</b><div class="bar"><i style="width:100%"></i></div></div><div>技術影響<b>中等</b><div class="bar"><i style="width:66%"></i></div></div></div>
+<h3>OWASP ASVS 5.0 對應要求</h3>
+<div class="pick" id="lv" role="group" aria-label="ASVS 等級"></div>
+<div class="sheetlike"><table class="stack"><thead><tr><th>編號</th><th>等級</th><th>白話說明</th><th>驗收時可以問</th></tr></thead><tbody id="asvs"></tbody></table></div>
+<p class="note"><b>這裡的 L1 至 L3 是 ASVS 的驗證等級，</b>愈高要求愈多，且會包含前一級。它和 API 本身的安全分級是兩回事。</p>
+</div></section>
+
+<style>
+.case{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:48px;margin-top:36px;align-items:start}.case p{font-size:17px}.case p+p{margin-top:16px}.case dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 20px;background:var(--card);border-radius:10px;padding:24px;font-size:15px}.case dt{color:var(--soft)}.case dd{margin:0;font-weight:500}
+@media(max-width:800px){.case{grid-template-columns:minmax(0,1fr);gap:28px}}
+</style>
+<section class="band" id="case"><div class="wrap">
+<h2><span>一個主機名稱參數，</span><span>換來整台主機</span></h2>
+<div class="case"><div><p>Cisco Unified Communications Manager 是企業電話系統。它有個網頁服務沒有好好驗證請求內容，攻擊者不用登入，就能讓伺服器代為送出請求。</p>
+<p>走進內部之後，再利用 WebDialer 元件寫入檔案，最後可能拿到最高權限。從「代送一個請求」到「控制整台主機」，只差幾步。</p>
+<p><b>帶回來看自己的系統：</b>不只自己寫的程式，買來的設備也會代抓網址。盤點時把電話、影印、監控等系統一起列進來，並限制它們能連去哪裡。</p>
+</div>
+<dl><dt>編號</dt><dd>CVE-2026-20230</dd><dt>弱點類型</dt><dd>CWE-918，伺服器端請求偽造</dd><dt>攻擊條件</dt><dd>不需登入，但要啟用 WebDialer（預設停用）</dd><dt>CVSS 3.1</dt><dd>8.6</dd><dt>公告與修補</dt><dd>2026 年 6 月 3 日</dd><dt>實際利用</dt><dd>2026 年 6 月 25 日列入 CISA 已知遭利用漏洞清單</dd></dl></div>
+</div></section>
+
+<style>
+#check{padding-top:0}#check .stage{padding:64px clamp(12px,5vw,72px)}#check h2{color:#fff;text-align:center;margin:0 auto 32px;text-shadow:0 1px 16px #5a1d1480}#check .win{padding:26px 30px 30px;max-width:980px;margin:auto}#check .lead{margin:0;font-size:16px}
+#list{margin:12px 0 22px;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}#list label{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}#list input{width:22px;height:22px;flex:none;margin:3px 0 0;accent-color:var(--ink)}
+@media(max-width:800px){#list{grid-template-columns:minmax(0,1fr)}#check .stage{padding-block:44px 16px}#check .win{padding:20px 18px}}
+footer{border-top:1px solid var(--line);padding:44px 0 64px;font-size:15px;color:var(--soft)}footer h3{color:var(--ink)}footer ul{margin:12px 0 0;padding-left:1.2em}footer li{margin:5px 0;overflow-wrap:anywhere}
+</style>
+<section class="band" id="check"><div class="wrap"><div class="stage warm">
+<h2><span>上線前，</span><span>把這八件事勾完</span></h2>
+<div class="win"><p class="lead" id="cnt" aria-live="polite"></p><div id="list"></div><button class="btn main" id="copy">複製清單</button></div>
+</div></div></section>
+
+<footer><div class="wrap"><h3>參考來源</h3><ul>
+<li><a href="https://api-security.owasp.org/editions/2023/en/0xa7-server-side-request-forgery/">OWASP API7:2023 Server Side Request Forgery</a></li>
+<li><a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x10-V1-Encoding-and-Sanitization.md">OWASP ASVS 5.0.0 V1 Encoding and Sanitization</a></li>
+<li><a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x22-V13-Configuration.md">OWASP ASVS 5.0.0 V13 Configuration</a></li>
+<li><a href="https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x24-V15-Secure-Coding-and-Architecture.md">OWASP ASVS 5.0.0 V15 Secure Coding and Architecture</a></li>
+<li><a href="https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-cucm-ssrf-cXPnHcW">Cisco Security Advisory：cisco-sa-cucm-ssrf-cXPnHcW</a></li>
+<li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-20230">NVD CVE-2026-20230</a></li>
+<li><a href="https://thehackernews.com/2026/06/cisco-unified-cm-flaw-exploited-after.html">The Hacker News：Cisco Unified CM 漏洞遭利用</a></li>
+</ul></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const press=(host,i)=>[...host.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+/* 單選按鈕組 */
+const picker=(id,names,fn,start=0)=>{const h=$(id);h.innerHTML=names.map(n=>`<button type="button">${n}</button>`).join('');const go=i=>{press(h,i);fn(i)};h.onclick=e=>{const i=[...h.children].indexOf(e.target.closest('button'));if(i>=0)go(i)};go(start);return go};
+/* 開關組：list 為 [鍵, 標題, 說明] */
+const switches=(id,list,on,fn)=>{const h=$(id);h.innerHTML=list.map(c=>`<button type="button" aria-pressed="false"><i></i><span><b>${c[1]}</b><small>${c[2]}</small></span></button>`).join('');const draw=()=>{list.forEach((c,i)=>h.children[i].setAttribute('aria-pressed',!!on[c[0]]));fn()};h.onclick=e=>{const i=[...h.children].indexOf(e.target.closest('button'));if(i<0)return;on[list[i][0]]=!on[list[i][0]];draw()};draw();return draw};
+{const o=document.querySelector('nav ol'),c=o.querySelector('[aria-current]');o.scrollLeft=c.offsetLeft-o.offsetLeft-20}
+
+/* 本頁內容：做法、範例、測試、標準、清單 */
+const D={
+ "name": "API7:2023 伺服器端請求偽造",
+ "key": "api7-check",
+ "fix": [
+  [
+   "擋掉 169.254 和 localhost",
+   0,
+   "for bad in [\"169.254\", \"localhost\", \"127.0.0.1\"]:\n    if bad in url:\n        raise Rejected()",
+   "同一個位址有很多種寫法，剛才的 2130706433、127.1、[::1] 都會過。黑名單列不完，要改用允許清單。"
+  ],
+  [
+   "檢查網址開頭是夥伴網域",
+   0,
+   "if not url.startswith(\"https://partner.example\"):\n    raise Rejected()\nreturn requests.get(url)",
+   "partner.example@10.0.0.5 和 partner.example.files.test 開頭都對。而且 requests 預設會跟隨轉址，第二跳完全沒檢查。"
+  ],
+  [
+   "解析後比對，並鎖住出口",
+   1,
+   "host = parse(url)            # 用網址解析器拆開\nrequire(host in ALLOWED)     # 允許清單\nip = resolve(host)\nrequire(ip.is_global)        # 不是內部位址\nfetch(ip, redirects=False)   # 連剛剛檢查過的 IP",
+   "夠。檢查的對象和實際連線的對象是同一個 IP，不跟隨轉址，網路層再限制這台主機只能連出去哪裡。程式漏了，防火牆還在。"
+  ],
+  [
+   "不把抓到的內容顯示出來",
+   0,
+   "content = requests.get(url).content\nreturn {\"status\": \"ok\"}   # 不回傳內容",
+   "連線還是發出去了。從成功或失敗、快或慢，就能探測內網有哪些服務，某些內部 API 被呼叫一次就生效。這叫盲 SSRF。"
+  ],
+  [
+   "內網服務都在防火牆後面",
+   0,
+   "# 防火牆規則\ndeny  from internet to 10.0.0.0/8\nallow from api-server to 10.0.0.0/8",
+   "防火牆擋的是外面的人，但這次是 API 伺服器自己走進去。OWASP 特別提醒，有防火牆或 VPN 也擋不住 SSRF。"
+  ]
+ ],
+ "codes": {
+  "Python": "import ipaddress, socket\nfrom urllib.parse import urlsplit\n\nALLOWED_HOSTS = {\"partner.example\"}\n\ndef resolve_public(host: str) -> str:\n    infos = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)\n    ips = {ipaddress.ip_address(i[4][0]) for i in infos}\n    if not ips or not all(ip.is_global for ip in ips):       # 只要有一個是內部位址就拒絕\n        raise Rejected(\"address_not_allowed\")\n    return str(next(iter(ips)))\n\ndef import_document(url: str) -> bytes:\n    u = urlsplit(url)\n    if u.scheme != \"https\" or u.username or u.port not in (None, 443):\n        raise Rejected(\"url_not_allowed\")\n    if u.hostname not in ALLOWED_HOSTS:\n        raise Rejected(\"host_not_allowed\")\n\n    ip = resolve_public(u.hostname)\n    return egress.get(url, connect_to=ip,                    # 連剛檢查過的 IP，憑證仍驗網域\n                      follow_redirects=False,\n                      timeout=5, max_bytes=10_000_000,\n                      content_types={\"application/pdf\"})",
+  "K8s 出口限制": "# 負責抓文件的服務獨立出來，只能連 DNS 和出口代理\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: document-fetcher-egress\nspec:\n  podSelector:\n    matchLabels: { app: document-fetcher }\n  policyTypes: [Egress]\n  egress:\n    - to:\n        - namespaceSelector: { matchLabels: { name: egress-proxy } }\n      ports: [{ protocol: TCP, port: 3128 }]\n    - to:\n        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } }\n      ports: [{ protocol: UDP, port: 53 }]",
+  "AWS 中繼資料": "# 強制使用 IMDSv2：要先用 PUT 取得權杖，單純的 GET 型 SSRF 拿不到憑證\naws ec2 modify-instance-metadata-options \\\n    --instance-id i-0123456789abcdef0 \\\n    --http-tokens required \\\n    --http-put-response-hop-limit 1\n\n# 用不到就整個關掉\naws ec2 modify-instance-metadata-options \\\n    --instance-id i-0123456789abcdef0 \\\n    --http-endpoint disabled"
+ },
+ "tests": [
+  [
+   "中繼資料位址",
+   "http://169.254.169.254/",
+   "不發出連線",
+   "回傳內容",
+   0
+  ],
+  [
+   "本機與 IPv6",
+   "http://[::1]:8080/",
+   "不發出連線",
+   "連線成功",
+   1
+  ],
+  [
+   "內網 IP",
+   "http://10.0.0.5/",
+   "不發出連線",
+   "連線成功",
+   0
+  ],
+  [
+   "其他協定",
+   "file:///etc/passwd",
+   "不發出連線",
+   "讀到檔案",
+   0
+  ],
+  [
+   "偽裝網址",
+   "https://partner.example@10.0.0.5/",
+   "不發出連線",
+   "連到內網",
+   0
+  ],
+  [
+   "轉址",
+   "允許的網站回 302 到內網",
+   "不跟隨",
+   "跟著走",
+   1
+  ],
+  [
+   "DNS 變更",
+   "解析結果在檢查後改變",
+   "連檢查過的 IP",
+   "連到新 IP",
+   1
+  ],
+  [
+   "非預期內容",
+   "回傳 2 GB 的影片",
+   "超過大小就中斷",
+   "整個下載",
+   0
+  ]
+ ],
+ "sumBad": "第一跳守住了，但 IPv6、轉址和 DNS 變更都漏了。檢查一次不夠，要確保「檢查的」和「連線的」是同一個目的地。",
+ "sumOk": "八項都通過。之後新增任何會抓網址的功能，都走同一個元件。",
+ "asvs": [
+  [
+   "1.2.2",
+   1,
+   "組網址時要編碼，只允許安全的協定。",
+   "file、gopher 這類協定會被擋嗎？"
+  ],
+  [
+   "5.3.2",
+   1,
+   "檔案路徑用內部資料組成，避免路徑跳脫與 SSRF。",
+   "檔名能不能由使用者決定？"
+  ],
+  [
+   "1.3.6",
+   2,
+   "對外請求的目的地，要用協定、網域、路徑、連接埠的允許清單驗證。條文直接點名 SSRF。",
+   "允許清單在哪裡？誰能改？",
+   1
+  ],
+  [
+   "15.3.2",
+   2,
+   "後端呼叫外部網址時，不跟隨轉址，除非本來就需要。",
+   "回 302 時會跟著走嗎？"
+  ],
+  [
+   "13.2.4",
+   2,
+   "應用程式能連的外部系統，要有允許清單。",
+   "這台主機現在連得到哪些地方？"
+  ],
+  [
+   "13.2.5",
+   2,
+   "伺服器能送出請求或載入資料的對象，要有允許清單。",
+   "防火牆的出口規則是全開嗎？"
+  ],
+  [
+   "13.1.1",
+   2,
+   "把所有對外連線需求寫成文件，包含使用者可以指定位置的。",
+   "哪些功能會抓使用者給的網址？"
+  ],
+  [
+   "1.5.3",
+   3,
+   "同一種資料用一致的解析器，避免解讀不同被鑽漏洞。",
+   "檢查和連線用的是同一個網址解析器嗎？"
+  ]
+ ],
+ "checks": [
+  "已列出所有會代抓網址的功能，例如匯入、預覽、Webhook",
+  "目的地用允許清單，不用黑名單",
+  "用網址解析器拆開再比對，不比對字串",
+  "解析後的 IP 會檢查，內部、本機、IPv6 都拒絕",
+  "不跟隨轉址，或每一跳都重新檢查",
+  "代抓服務放在獨立網段，出口有限制",
+  "雲端中繼資料強制 IMDSv2 或已關閉",
+  "測試時確認伺服器真的沒有發出連線"
+ ]
+};
+
+/* 目的地：0 夥伴、1 雲端中繼資料、2 本機管理埠、3 內網主機、4 本機檔案 */
+const DS=[['合作夥伴網站','partner.example','外面'],['雲端中繼資料','169.254.169.254','裡面'],['這台主機自己','localhost:8080','裡面'],['內部管理系統','10.0.0.5','裡面'],['這台主機的檔案','file://','裡面']];
+/* need：至少要開其中一項才擋得住 */
+const UR=[['正常的合作夥伴文件','https://partner.example/document.pdf',0,null,'這是預期的用法，連到合作夥伴抓文件。'],['雲端中繼資料位址','http://169.254.169.254/latest/meta-data/',1,['host','ip','sch'],'這個位址只有雲端主機自己連得到，裡面可能有存取憑證。'],['本機的管理埠','http://localhost:8080/admin',2,['host','ip','sch'],'管理介面沒設密碼，因為它以為只有自己人連得到。'],['讀本機檔案','file:///etc/passwd',4,['sch','host'],'換成 file 協定，抓的就不是網站，而是主機上的檔案。'],['夥伴網站轉去內網','https://partner.example/go（轉址到 http://10.0.0.5/）',3,['red'],'網域在允許清單上，第一關過了。但對方回一個轉址，伺服器就乖乖跟著走進內網。'],['夥伴網域解析到內網','https://partner.example/a.pdf（DNS 被改成 10.0.0.5）',3,['ip'],'名字沒變，背後的 IP 卻換成內網位址。這叫 DNS Rebinding，只比對網域看不出來。']];
+const on={host:0,sch:0,ip:0,red:0};let u=1;
+const stop=x=>x[3]&&x[3].some(k=>on[k]);
+const draw=()=>{const x=UR[u],s=stop(x),bad=x[3]&&!s,left=UR.filter(y=>y[3]&&!stop(y)).length;
+  $('tally').textContent=left?`6 個網址裡，還有 ${left} 個能走進內部`:'五個攻擊網址都擋下，正常文件照樣抓得到';$('tally').className='tally '+(left?'bad':'good');
+  $('map').innerHTML=DS.map((d,i)=>{const h=i===x[2]&&!s;return `<div class="${h?(bad?'go in1':'gok ok1'):''}"><span><b>${d[0]}</b><small>${d[2]}，${d[1]}</small></span><em>${h?(bad?'連進去了':'連線'):''}</em></div>`}).join('');
+  $('say').textContent=(s?'出門前就擋下，沒有發出任何連線。':'')+x[4];
+  $('resp').textContent=`POST /api/v1/documents/import\n{ "document_url": "${x[1].split('（')[0]}" }\n\n`+(s?`HTTP/1.1 400 Bad Request\n{ "error": "url_not_allowed" }\n\n後端稽核日誌（使用者看不到）\nSSRF_BLOCKED rule=${x[3].find(k=>on[k])}`:bad?`HTTP/1.1 200 OK\n\n${['','ami-id  hostname  iam/ ...','<title>Admin Console</title>','<title>內部管理系統</title>','root:x:0:0:root:/root:/bin/bash'][x[2]]}`:'HTTP/1.1 200 OK\n{ "status": "imported", "pages": 12 }')};
+$('urls').innerHTML=UR.map(x=>`<button type="button">${x[0]}<code>${x[1]}</code></button>`).join('');
+$('urls').onclick=e=>{const i=[...$('urls').children].indexOf(e.target.closest('button'));if(i<0)return;u=i;press($('urls'),i);draw()};press($('urls'),1);
+switches('ck',[['host','網域允許清單','只能去登記過的地方'],['sch','只准 https','擋 http、file 等協定'],['ip','檢查解析後的 IP','內部位址一律不去'],['red','不跟隨轉址','對方叫你改去哪都不理']],on,draw);
+
+/* 偽裝網址 */
+const Q=[['https://partner.example/document.pdf',0,'網域就是 partner.example，這個沒問題。'],['https://partner.example@10.0.0.5/a.pdf',1,'@ 前面是帳號名稱，真正的主機是後面的 10.0.0.5。'],['https://partner.example.files.test/a.pdf',2,'網域要從右邊看，它屬於 files.test，跟 partner.example 無關。'],['http://2130706433/',1,'這串數字是 127.0.0.1 的另一種寫法，也就是主機自己。'],['http://[::1]:8080/',1,'::1 是 IPv6 的本機位址。只擋 127.0.0.1 會漏掉它。'],['http://127.1/',1,'少寫幾段也通，等於 127.0.0.1。']],QN=['真的是夥伴','內部或本機','外部陌生人'];
+const got=new Set();$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p><code>${q[0]}</code></p><div><div class="row">${QN.map((n,j)=>`<button type="button" data-q="${i}" data-j="${j}">${n}</button>`).join('')}</div><p id="qa${i}" aria-live="polite"></p></div></div>`).join('');
+$('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.q,ok=+b.dataset.j===Q[i][1];b.classList.add(ok?'y':'n');if(ok){got.add(i);$('qa'+i).textContent='對。'+Q[i][2]}else if(!got.has(i))$('qa'+i).textContent='不是，再看一次主機是哪一段。';$('score').textContent=got.size===6?'答對 6 / 6。所以要用網址解析器拆開，再比對解析後的 IP，不要比對字串。':`答對 ${got.size} / 6`};
+
+/* 做法判斷 */
+{let cur=0;const done={},F=D.fix;
+const opts=()=>{$('opts').innerHTML=F.map((f,i)=>`<button type="button" aria-pressed="${i===cur}"><span>${f[0]}</span><i class="${f[1]?'good':'bad'}">${i in done?(f[1]?'夠':'不夠'):''}</i></button>`).join('')};
+const sheet=()=>{const f=F[cur],r=done[cur];$('sheet').innerHTML=`<h3>${f[0]}</h3><pre class="code">${esc(f[2])}</pre>`+(r===undefined?`<div class="ask"><span>這樣夠嗎？</span><button type="button" data-a="1">夠</button><button type="button" data-a="0">不夠</button></div>`:`<div class="ans"><span class="stamp hit ${f[1]?'good':'bad'}">${f[1]?'足夠':'不夠'}</span><p><b>${r===f[1]?'你判斷對了。':'再想一下。'}</b>${f[3]}</p></div>`)};
+$('opts').onclick=e=>{const i=[...$('opts').children].indexOf(e.target.closest('button'));if(i<0)return;cur=i;opts();$('opts').children[i].focus();sheet()};
+$('sheet').onclick=e=>{const v=e.target.dataset.a;if(v===undefined)return;done[cur]=+v;opts();sheet()};opts();sheet()}
+picker('lang',Object.keys(D.codes),i=>{$('codeb').textContent=Object.values(D.codes)[i]});
+
+/* 測試：第 5 欄 1 代表修補前會失敗 */
+{const T=D.tests;let tr=0;
+const rows=(n,fixed)=>{$('tests').innerHTML=T.map((t,i)=>{const o=i<n,leak=t[4]&&!fixed;return `<tr><td data-l="測試"><b>${t[0]}</b></td><td data-l="做法">${t[1]}</td><td data-l="預期">${t[2]}</td><td data-l="實際">${o?(leak?`<b class="bad">${t[3]}</b>`:t[2]):'未測'}</td><td data-l="判定">${o?(leak?'<b class="bad">有漏洞</b>':'<b class="good">通過</b>'):'－'}</td></tr>`}).join('')};
+const go=fixed=>{const me=++tr;let n=0;$('sum').textContent='測試中…';const s=()=>{if(me!==tr)return;rows(++n,fixed);if(n<T.length)return setTimeout(s,calm?0:220);$('sum').textContent=fixed?D.sumOk:D.sumBad;$('rerun').hidden=fixed;$('run').textContent='從頭再測'};s()};
+$('run').onclick=()=>go(false);$('rerun').onclick=()=>go(true);rows(0)}
+
+/* ASVS 對照 */
+picker('lv',['L1 就要做','做到 L2','做到 L3'],i=>{$('asvs').innerHTML=D.asvs.filter(x=>x[1]<=i+1).map(x=>`<tr class="${x[4]?'core':''}"><td data-l="編號"><b>${x[0]}</b></td><td data-l="等級">L${x[1]}</td><td data-l="白話說明">${x[2]}</td><td data-l="可以問">${x[3]}</td></tr>`).join('')},2);
+
+/* 檢核清單 */
+{const K=D.checks;let ck=[];try{ck=JSON.parse(localStorage.getItem(D.key))||[]}catch(e){}
+$('list').innerHTML=K.map((k,i)=>`<label><input type="checkbox" id="k${i}" ${ck.includes(i)?'checked':''}><span>${k}</span></label>`).join('');
+const cnt=()=>{const y=K.map((_,i)=>i).filter(i=>$('k'+i).checked);$('cnt').textContent=y.length===K.length?'八項都完成，可以送審了。':`已完成 ${y.length} 項，還有 ${K.length-y.length} 項。`;return y};
+$('list').onchange=()=>{const y=cnt();try{localStorage.setItem(D.key,JSON.stringify(y))}catch(e){}};cnt();
+$('copy').onclick=async()=>{const t=D.name+' 上線檢核\n'+K.map((k,i)=>`[${$('k'+i).checked?'x':' '}] ${k}`).join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='已複製清單'}catch(e){$('copy').textContent='無法複製，請手動選取'}setTimeout(()=>$('copy').textContent='複製清單',2000)}}
+}
+</script>
+</body>
+</html>
